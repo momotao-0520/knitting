@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>密度、針號與毛線換算器 - 棒針編織小助手</title>
+<style>
+  :root {
+    --bg: #FAF6F0;
+    --card-bg: #FFFFFF;
+    --primary: #B86B4B;
+    --primary-dark: #9A5336;
+    --secondary: #EFE6DC;
+    --accent-bg: #FDF3EC;
+    --text: #3E332C;
+    --text-light: #7A6B60;
+    --border: #E2D3C3;
+    --success: #4E7A5B;
+    --shadow: 0 4px 12px rgba(62, 51, 44, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 40px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .container {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 14px 14px;
+  }
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .btn-back:active { background: var(--secondary); }
+  h1 {
+    margin: 0 0 14px;
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  /* 分頁切換按鈕 */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--secondary);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 10px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--card-bg);
+    color: var(--primary-dark);
+    box-shadow: 0 2px 6px rgba(62, 51, 44, 0.08);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sub-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    background: var(--accent-bg);
+    padding: 5px 10px;
+    border-radius: 8px;
+    margin: 12px 0 8px;
+    display: inline-block;
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 11px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: #FFFDFB;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #FFFFFF;
+  }
+  .preset-hint {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    background: var(--bg);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--border);
+    margin-top: 6px;
+  }
+
+  /* 模式切換膠囊 */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .mode-btn {
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--text-light);
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+
+  /* 結果強調框 */
+  .result-box {
+    background: var(--accent-bg);
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .result-item {
+    background: #FFFFFF;
+    border: 1px solid #F0CBB4;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .result-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+  .result-num {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    margin: 2px 0;
+  }
+  .result-sub {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+  .advice-note {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--text);
+    background: rgba(255,255,255,0.75);
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+
+  /* 針號對照表 */
+  .needle-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-top: 10px;
+  }
+  .needle-table th {
+    background: var(--secondary);
+    color: var(--text);
+    font-weight: 800;
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .needle-table td {
+    padding: 9px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .needle-table tr:nth-child(even) { background: #FCF9F5; }
+  .needle-table tr.highlight { background: #FDE7D8; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="index.html" class="btn-back">← 返回總目錄</a>
+    </div>
+
+    <h1>🧮 密度、針號與毛線換算器</h1>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('gauge', this)">密度與針段</button>
+      <button type="button" class="tab-btn" onclick="switchTab('yarn', this)">毛線用量</button>
+      <button type="button" class="tab-btn" onclick="switchTab('needle', this)">針號對照表</button>
+    </div>
+
+    <!-- 功能二：密度與針數/段數換算器 -->
+    <div id="panel-gauge" class="panel active">
+      <div class="card">
+        <h2 class="card-title">📐 密度與針數／段數換算器</h2>
+        <div class="form-group">
+          <label for="projectSelect">選擇我的編織作品（自動帶入原版規格）</label>
+          <select id="projectSelect" onchange="applyProjectPreset()">
+            <option value="custom">── 手動輸入（不套用作品預設） ──</option>
+            <option value="cardigan">柔暖落肩開襟衫（cardigan.html）</option>
+            <option value="pullover">寬版落肩毛衣（pullover.html）</option>
+            <option value="vest">柔霧百搭 V 領背心（vest.html）</option>
+            <option value="balaclava">韓系巴拉克拉法帽（balaclava.html）</option>
+            <option value="hood_scarf">三角兜帽圍巾（hood_scarf.html）</option>
+          </select>
+          <div class="preset-hint" id="presetInfo">選擇上方作品後，將自動帶入原版織圖的 10cm 密度、線材線徑、棒針尺寸與建議起針／尺寸。</div>
+        </div>
+
+        <div class="sub-title">1. 原版織圖規格（10 × 10 cm）</div>
+        <div class="form-row">
+          <div>
+            <label for="origSts">原版密度：針數（針/10cm）</label>
+            <input type="number" id="origSts" step="0.5" placeholder="例如 12.5" oninput="calcGauge()">
+          </div>
+          <div>
+            <label for="origRows">原版密度：段數（段/10cm）</label>
+            <input type="number" id="origRows" step="0.5" placeholder="例如 19" oninput="calcGauge()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="origYarnDia">原版毛線線徑（mm）</label>
+            <input type="number" id="origYarnDia" step="0.5" placeholder="例如 4" oninput="calcGauge()">
+          </div>
+          <div>
+            <label for="origNeedle">原版棒針尺寸（mm）</label>
+            <input type="number" id="origNeedle" step="0.25" placeholder="例如 6" oninput="calcGauge()">
+          </div>
+        </div>
+
+        <div class="sub-title">2. 你的織片實測規格（10 × 10 cm）</div>
+        <div class="form-row">
+          <div>
+            <label for="mySts">我的織片：針數（針/10cm）</label>
+            <input type="number" id="mySts" step="0.5" placeholder="輸入實測針數" oninput="calcGauge()">
+          </div>
+          <div>
+            <label for="myRows">我的織片：段數（段/10cm）</label>
+            <input type="number" id="myRows" step="0.5" placeholder="輸入實測段數" oninput="calcGauge()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="myYarnDia">我的毛線線徑（mm）</label>
+            <input type="number" id="myYarnDia" step="0.5" placeholder="例如 3.5" oninput="calcGauge()">
+          </div>
+          <div>
+            <label for="myNeedle">我的棒針尺寸（mm）</label>
+            <input type="number" id="myNeedle" step="0.25" placeholder="例如 5.5" oninput="calcGauge()">
+          </div>
+        </div>
+
+        <div class="sub-title">3. 換算目標</div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="modeBySts" onclick="setGaugeMode('sts')">依原版起針／段數換算</button>
+          <button type="button" class="mode-btn" id="modeByCm" onclick="setGaugeMode('cm')">依目標寬度／長度(cm)</button>
+        </div>
+
+        <div id="inputBySts" class="form-row">
+          <div>
+            <label for="targetOrigSts">原版織圖起針數（針）</label>
+            <input type="number" id="targetOrigSts" step="1" placeholder="例如 62" oninput="calcGauge()">
+          </div>
+          <div>
+            <label for="targetOrigRows">原版織圖段數（段）</label>
+            <input type="number" id="targetOrigRows" step="1" placeholder="例如 36" oninput="calcGauge()">
+          </div>
+        </div>
+
+        <div id="inputByCm" class="form-row" style="display:none;">
+          <div>
+            <label for="targetWidthCm">目標成品寬度（cm）</label>
+            <input type="number" id="targetWidthCm" step="0.5" placeholder="例如 54" oninput="calcGauge()">
+          </div>
+          <div>
+            <label for="targetHeightCm">目標成品長度（cm）</label>
+            <input type="number" id="targetHeightCm" step="0.5" placeholder="例如 58" oninput="calcGauge()">
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-grid">
+            <div class="result-item">
+              <div class="result-label">調整後建議起針</div>
+              <div class="result-num" id="resSts">-- 針</div>
+              <div class="result-sub" id="resStsEven">偶數參考：--</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">調整後建議段數</div>
+              <div class="result-num" id="resRows">-- 段</div>
+              <div class="result-sub" id="resRowsDiff">比例：--</div>
+            </div>
+          </div>
+          <div class="advice-note" id="gaugeAdvice">請輸入「原版密度」、「我的實測密度」與「換算目標」，系統會自動計算調整後的針數與段數。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能三：毛線用量估算器 -->
+    <div id="panel-yarn" class="panel">
+      <div class="card">
+        <h2 class="card-title">🧶 毛線用量估算器</h2>
+        <div class="form-group">
+          <label for="yarnProjectSelect">選擇我的編織作品（自動帶入原版線量）</label>
+          <select id="yarnProjectSelect" onchange="applyYarnPreset()">
+            <option value="custom">── 手動輸入原版線量 ──</option>
+            <option value="cardigan">柔暖落肩開襟衫（cardigan.html）</option>
+            <option value="pullover">寬版落肩毛衣（pullover.html）</option>
+            <option value="vest">柔霧百搭 V 領背心（vest.html）</option>
+            <option value="balaclava">韓系巴拉克拉法帽（balaclava.html）</option>
+            <option value="hood_scarf">三角兜帽圍巾（hood_scarf.html）</option>
+          </select>
+        </div>
+
+        <div class="sub-title">1. 原版織圖線材用量</div>
+        <div class="form-row-3">
+          <div>
+            <label for="origBallGrams">單球重量 (g)</label>
+            <input type="number" id="origBallGrams" step="1" placeholder="100" oninput="syncOrigTotalMeters()">
+          </div>
+          <div>
+            <label for="origBallMeters">單球米數 (m)</label>
+            <input type="number" id="origBallMeters" step="1" placeholder="110" oninput="syncOrigTotalMeters()">
+          </div>
+          <div>
+            <label for="origBallCount">原版球數 (顆)</label>
+            <input type="number" id="origBallCount" step="0.5" placeholder="8" oninput="syncOrigTotalMeters()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="origTotalMeters">原版織圖總米數（m，可直接輸入或由上方自動算出）</label>
+          <input type="number" id="origTotalMeters" step="1" placeholder="輸入原版總米數" oninput="calcYarn()">
+        </div>
+
+        <div class="sub-title">2. 替換毛線規格</div>
+        <div class="form-row-3">
+          <div>
+            <label for="newBallGrams">新線單球 (g)</label>
+            <input type="number" id="newBallGrams" step="1" placeholder="50" oninput="calcYarn()">
+          </div>
+          <div>
+            <label for="newBallMeters">新線單球 (m)</label>
+            <input type="number" id="newBallMeters" step="1" placeholder="120" oninput="calcYarn()">
+          </div>
+          <div>
+            <label for="yarnStrands">股數併織</label>
+            <select id="yarnStrands" onchange="calcYarn()">
+              <option value="1">單股（1 股）</option>
+              <option value="2">雙股併織（2 股）</option>
+              <option value="3">三股併織（3 股）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-grid">
+            <div class="result-item">
+              <div class="result-label">基本所需球數</div>
+              <div class="result-num" id="resBaseBalls">-- 球</div>
+              <div class="result-sub" id="resNeedMeters">總需米數：-- m</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">建議購買（+1 球安全量）</div>
+              <div class="result-num" id="resSafeBalls">-- 球</div>
+              <div class="result-sub" id="resTotalWeight">約總重：-- g</div>
+            </div>
+          </div>
+          <div class="advice-note" id="yarnAdvice">輸入原版總米數與替換毛線單球米數後，自動無條件進位計算所需球數，並建議多預留 1 球避免色差補線。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能一：針號對照表與查詢 -->
+    <div id="panel-needle" class="panel">
+      <div class="card">
+        <h2 class="card-title">🪡 棒針針號對照表（日規 / 歐規 / 美規）</h2>
+        <div class="form-group">
+          <label for="needleSearch">快速篩選針號（輸入 mm、日規號數或 US 號數）</label>
+          <input type="text" id="needleSearch" placeholder="例如：5mm、10號、US 8" oninput="filterNeedles()">
+        </div>
+
+        <table class="needle-table">
+          <thead>
+            <tr>
+              <th>歐規 / 公制 (mm)</th>
+              <th>日規 (號數)</th>
+              <th>美規 (US)</th>
+            </tr>
+          </thead>
+          <tbody id="needleTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 各作品真實織圖預設資料庫
+  const PROJECT_PRESETS = {
+    cardigan: {
+      name: '柔暖落肩開襟衫',
+      sts: 12.5,
+      rows: 19,
+      yarnDia: 4,
+      needle: 6,
+      sampleSts: 62,
+      sampleRows: 36,
+      sampleWidthCm: 55,
+      sampleHeightCm: 55,
+      ballGrams: 100,
+      ballMeters: '',
+      ballCount: 8,
+      totalMeters: '',
+      note: '原版密度 12.5 針 × 19 段（6mm 棒針），線材 TEDDY WOOL 30 / 4mm（100g/顆，M 號用 8 顆、XL 號用 9 顆）。'
+    },
+    pullover: {
+      name: '寬版落肩毛衣',
+      sts: 12.5,
+      rows: 19,
+      yarnDia: 4,
+      needle: 6,
+      sampleSts: 62,
+      sampleRows: 36,
+      sampleWidthCm: 54,
+      sampleHeightCm: 58,
+      ballGrams: 100,
+      ballMeters: '',
+      ballCount: 8,
+      totalMeters: '',
+      note: '原版密度 12.5 針 × 19 段（6mm 棒針），線材 TEDDY WOOL 30 / 4mm（100g/顆，M 號用 8 顆）。'
+    },
+    vest: {
+      name: '柔霧百搭 V 領背心',
+      sts: 11.5,
+      rows: 17,
+      yarnDia: 5,
+      needle: 7,
+      sampleSts: 42,
+      sampleRows: 37,
+      sampleWidthCm: 49.5,
+      sampleHeightCm: 48,
+      ballGrams: 360,
+      ballMeters: 396,
+      ballCount: 1,
+      totalMeters: 396,
+      note: '原版密度 11.5 針 × 17 段（7mm 棒針），線材 WOOL-AL-CO / 5mm 粗馬海毛（360g/396m/筒，M 號約需 300g / 1 筒）。'
+    },
+    balaclava: {
+      name: '韓系巴拉克拉法帽',
+      sts: 17,
+      rows: 26,
+      yarnDia: 2,
+      needle: 5,
+      sampleSts: 103,
+      sampleRows: 65,
+      sampleWidthCm: 27,
+      sampleHeightCm: 49,
+      ballGrams: 100,
+      ballMeters: '',
+      ballCount: 2,
+      totalMeters: '',
+      note: '原版密度 17 針 × 26 段（5mm 棒針），線材 Regal Wool / 2mm 羊毛尼龍混紡線（100g/顆，需 2 顆）。'
+    },
+    hood_scarf: {
+      name: '三角兜帽圍巾',
+      sts: '',
+      rows: '',
+      yarnDia: '',
+      needle: '',
+      sampleSts: '',
+      sampleRows: '',
+      sampleWidthCm: '',
+      sampleHeightCm: '',
+      ballGrams: '',
+      ballMeters: '',
+      ballCount: '',
+      totalMeters: '',
+      note: '三角兜帽圍巾尚未匯入原版織圖規格，請直接於下方欄位手動輸入密度與線材數據。'
+    }
+  };
+
+  // 日規、歐規(mm)、美規(US) 棒針尺寸對照表
+  const NEEDLE_DATA = [
+    { mm: '2.0 mm', jp: '0 號', us: 'US 0' },
+    { mm: '2.25 mm', jp: '─', us: 'US 1' },
+    { mm: '2.4 mm', jp: '1 號', us: '─' },
+    { mm: '2.7 mm', jp: '2 號', us: 'US 2 (2.75mm)' },
+    { mm: '3.0 mm', jp: '3 號', us: '─' },
+    { mm: '3.25 mm', jp: '─', us: 'US 3' },
+    { mm: '3.3 mm', jp: '4 號', us: '─' },
+    { mm: '3.5 mm', jp: '─', us: 'US 4' },
+    { mm: '3.6 mm', jp: '5 號', us: '─' },
+    { mm: '3.75 mm', jp: '─', us: 'US 5' },
+    { mm: '3.9 mm', jp: '6 號', us: '─' },
+    { mm: '4.0 mm', jp: '─', us: 'US 6' },
+    { mm: '4.2 mm', jp: '7 號', us: '─' },
+    { mm: '4.5 mm', jp: '8 號', us: 'US 7' },
+    { mm: '4.8 mm', jp: '9 號', us: '─' },
+    { mm: '5.0 mm', jp: '─', us: 'US 8' },
+    { mm: '5.1 mm', jp: '10 號', us: '─' },
+    { mm: '5.4 mm', jp: '11 號', us: '─' },
+    { mm: '5.5 mm', jp: '─', us: 'US 9' },
+    { mm: '5.7 mm', jp: '12 號', us: '─' },
+    { mm: '6.0 mm', jp: '13 號', us: 'US 10' },
+    { mm: '6.3 mm', jp: '14 號', us: '─' },
+    { mm: '6.5 mm', jp: '─', us: 'US 10.5' },
+    { mm: '6.6 mm', jp: '15 號', us: '─' },
+    { mm: '7.0 mm', jp: '7 mm（特大）', us: '─' },
+    { mm: '8.0 mm', jp: '8 mm（特大）', us: 'US 11' },
+    { mm: '9.0 mm', jp: '9 mm（特大）', us: 'US 13' },
+    { mm: '10.0 mm', jp: '10 mm（特大）', us: 'US 15' }
+  ];
+
+  let gaugeMode = 'sts';
+
+  function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + tabName).classList.add('active');
+  }
+
+  function applyProjectPreset() {
+    const key = document.getElementById('projectSelect').value;
+    if (key === 'custom') {
+      document.getElementById('presetInfo').textContent = '請手動輸入原版織圖與實測織片的 10cm 針數、段數與針號。';
+      return;
+    }
+    const p = PROJECT_PRESETS[key];
+    document.getElementById('origSts').value = p.sts;
+    document.getElementById('origRows').value = p.rows;
+    document.getElementById('origYarnDia').value = p.yarnDia;
+    document.getElementById('origNeedle').value = p.needle;
+    document.getElementById('targetOrigSts').value = p.sampleSts;
+    document.getElementById('targetOrigRows').value = p.sampleRows;
+    document.getElementById('targetWidthCm').value = p.sampleWidthCm;
+    document.getElementById('targetHeightCm').value = p.sampleHeightCm;
+    document.getElementById('presetInfo').textContent = '已帶入《' + p.name + '》：' + p.note;
+
+    // 同步連動毛線頁籤選單
+    document.getElementById('yarnProjectSelect').value = key;
+    applyYarnPreset(true);
+    calcGauge();
+  }
+
+  function applyYarnPreset(skipSync) {
+    const key = document.getElementById('yarnProjectSelect').value;
+    if (key === 'custom') return;
+    const p = PROJECT_PRESETS[key];
+    document.getElementById('origBallGrams').value = p.ballGrams;
+    document.getElementById('origBallMeters').value = p.ballMeters;
+    document.getElementById('origBallCount').value = p.ballCount;
+    document.getElementById('origTotalMeters').value = p.totalMeters;
+    if (!skipSync) {
+      document.getElementById('projectSelect').value = key;
+    }
+    calcYarn();
+  }
+
+  function setGaugeMode(mode) {
+    gaugeMode = mode;
+    document.getElementById('modeBySts').classList.toggle('active', mode === 'sts');
+    document.getElementById('modeByCm').classList.toggle('active', mode === 'cm');
+    document.getElementById('inputBySts').style.display = mode === 'sts' ? 'grid' : 'none';
+    document.getElementById('inputByCm').style.display = mode === 'cm' ? 'grid' : 'none';
+    calcGauge();
+  }
+
+  function calcGauge() {
+    const oSts = parseFloat(document.getElementById('origSts').value);
+    const oRows = parseFloat(document.getElementById('origRows').value);
+    const mSts = parseFloat(document.getElementById('mySts').value);
+    const mRows = parseFloat(document.getElementById('myRows').value);
+    const oNeedle = parseFloat(document.getElementById('origNeedle').value);
+    const mNeedle = parseFloat(document.getElementById('myNeedle').value);
+
+    let newSts = null;
+    let newRows = null;
+
+    if (gaugeMode === 'sts') {
+      const tSts = parseFloat(document.getElementById('targetOrigSts').value);
+      const tRows = parseFloat(document.getElementById('targetOrigRows').value);
+      if (oSts > 0 && mSts > 0 && tSts > 0) {
+        newSts = Math.round(tSts * (mSts / oSts));
+      }
+      if (oRows > 0 && mRows > 0 && tRows > 0) {
+        newRows = Math.round(tRows * (mRows / oRows));
+      }
+    } else {
+      const wCm = parseFloat(document.getElementById('targetWidthCm').value);
+      const hCm = parseFloat(document.getElementById('targetHeightCm').value);
+      if (mSts > 0 && wCm > 0) {
+        newSts = Math.round((wCm / 10) * mSts);
+      }
+      if (mRows > 0 && hCm > 0) {
+        newRows = Math.round((hCm / 10) * mRows);
+      }
+    }
+
+    if (newSts !== null) {
+      const evenSts = (newSts % 2 === 0) ? newSts : newSts + 1;
+      document.getElementById('resSts').textContent = newSts + ' 針';
+      document.getElementById('resStsEven').textContent = '羅紋偶數建議：' + evenSts + ' 針';
+    } else {
+      document.getElementById('resSts').textContent = '-- 針';
+      document.getElementById('resStsEven').textContent = '偶數參考：--';
+    }
+
+    if (newRows !== null) {
+      document.getElementById('resRows').textContent = newRows + ' 段';
+      const ratioTxt = (oRows > 0 && mRows > 0) ? ('密度比 ' + (mRows / oRows).toFixed(2) + ' 倍') : '依實測密度換算';
+      document.getElementById('resRowsDiff').textContent = ratioTxt;
+    } else {
+      document.getElementById('resRows').textContent = '-- 段';
+      document.getElementById('resRowsDiff').textContent = '比例：--';
+    }
+
+    // 針號與密度差異提醒
+    let advice = [];
+    if (oSts > 0 && mSts > 0) {
+      if (mSts > oSts) {
+        advice.push('你的 10cm 針數比原版多（手勁較緊或線較細），若想維持原版針數不換算，建議改用比 ' + (oNeedle || '原版') + 'mm 更大的棒針試織。');
+      } else if (mSts < oSts) {
+        advice.push('你的 10cm 針數比原版少（手勁較鬆或線較粗），若想維持原版針數不換算，建議改用比 ' + (oNeedle || '原版') + 'mm 更小的棒針試織。');
+      } else {
+        advice.push('太棒了！你的橫向密度與原版完全一致，可直接照原版織圖針數編織。');
+      }
+    }
+    if (oNeedle > 0 && mNeedle > 0 && oNeedle !== mNeedle) {
+      advice.push('目前使用的棒針（' + mNeedle + 'mm）與原版（' + oNeedle + 'mm）不同，羅紋收邊針號也請同步等比例調整（通常比主體小 0.5～1mm）。');
+    }
+    if (advice.length > 0) {
+      document.getElementById('gaugeAdvice').textContent = '💡 ' + advice.join(' ');
+    }
+  }
+
+  function syncOrigTotalMeters() {
+    const m = parseFloat(document.getElementById('origBallMeters').value);
+    const c = parseFloat(document.getElementById('origBallCount').value);
+    if (m > 0 && c > 0) {
+      document.getElementById('origTotalMeters').value = Math.round(m * c);
+    }
+    calcYarn();
+  }
+
+  function calcYarn() {
+    const origTotalM = parseFloat(document.getElementById('origTotalMeters').value);
+    const newBallM = parseFloat(document.getElementById('newBallMeters').value);
+    const newBallG = parseFloat(document.getElementById('newBallGrams').value);
+    const strands = parseInt(document.getElementById('yarnStrands').value, 10) || 1;
+
+    if (origTotalM > 0 && newBallM > 0) {
+      const totalRequiredM = origTotalM * strands;
+      const baseBalls = Math.ceil(totalRequiredM / newBallM);
+      const safeBalls = baseBalls + 1;
+
+      document.getElementById('resBaseBalls').textContent = baseBalls + ' 球';
+      document.getElementById('resNeedMeters').textContent = '總需米數：' + totalRequiredM + ' m';
+      document.getElementById('resSafeBalls').textContent = safeBalls + ' 球';
+
+      if (newBallG > 0) {
+        document.getElementById('resTotalWeight').textContent = '安全預備總重：' + (safeBalls * newBallG) + ' g';
+      } else {
+        document.getElementById('resTotalWeight').textContent = '已含 +1 球預備量';
+      }
+
+      document.getElementById('yarnAdvice').textContent =
+        '💡 原版共需 ' + origTotalM + 'm，以 ' + strands + ' 股編織總計需要 ' + totalRequiredM + 'm。換算新線（單球 ' + newBallM + 'm）至少需 ' + baseBalls + ' 球，強烈建議一次買足 ' + safeBalls + ' 球以防不同缸號色差。';
+    } else {
+      document.getElementById('resBaseBalls').textContent = '-- 球';
+      document.getElementById('resNeedMeters').textContent = '總需米數：-- m';
+      document.getElementById('resSafeBalls').textContent = '-- 球';
+      document.getElementById('resTotalWeight').textContent = '約總重：-- g';
+    }
+  }
+
+  function renderNeedleTable(filterText) {
+    const q = (filterText || '').trim().toLowerCase();
+    const tbody = document.getElementById('needleTableBody');
+    const rows = NEEDLE_DATA.filter(item => {
+      if (!q) return true;
+      return item.mm.toLowerCase().includes(q) ||
+             item.jp.toLowerCase().includes(q) ||
+             item.us.toLowerCase().includes(q);
+    });
+
+    tbody.innerHTML = rows.map(item => {
+      const isCommon = ['5.0 mm', '6.0 mm', '7.0 mm'].includes(item.mm);
+      return `<tr class="${isCommon ? 'highlight' : ''}">
+        <td>${item.mm}</td>
+        <td>${item.jp}</td>
+        <td>${item.us}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterNeedles() {
+    renderNeedleTable(document.getElementById('needleSearch').value);
+  }
+
+  renderNeedleTable('');
+</script>
+</body>
+</html>

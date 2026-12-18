@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>巴拉克拉法帽 - 棒針編織小助手</title>
+<style>
+  :root {
+    --bg: #FAF6F0;
+    --card-bg: #FFFFFF;
+    --primary: #B86B4B;
+    --primary-dark: #9A5336;
+    --secondary: #EFE6DC;
+    --accent-bg: #FDF3EC;
+    --tip-bg: #FFF6E9;
+    --tip-border: #E8C391;
+    --tip-title: #8F5319;
+    --text: #3E332C;
+    --text-light: #7A6B60;
+    --border: #E2D3C3;
+    --success: #4E7A5B;
+    --shadow: 0 4px 12px rgba(62, 51, 44, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 185px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 14px 14px;
+  }
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .btn-back:active { background: var(--secondary); }
+  .save-badge {
+    font-size: 0.78rem;
+    color: var(--success);
+    background: #EBF3EE;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .header-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .size-pill {
+    font-size: 0.85rem;
+    font-weight: 800;
+    background: var(--primary);
+    color: #FFFFFF;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .btn-toggle-spec {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .spec-drawer {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .spec-drawer.open { display: block; }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--bg);
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .spec-item { display: flex; flex-direction: column; }
+  .spec-item.full { grid-column: 1 / -1; }
+  .spec-label { font-size: 0.76rem; color: var(--text-light); font-weight: 700; }
+  .spec-val { font-weight: 800; color: var(--text); }
+
+  /* 進度條與步驟導覽 */
+  .progress-wrap {
+    margin-bottom: 12px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: var(--secondary);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* 單一步驟主卡片 */
+  .step-card {
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(184, 107, 75, 0.12);
+    margin-bottom: 14px;
+  }
+  .step-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .step-part-badge {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    background: var(--accent-bg);
+    border: 1px solid #F0CBB4;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .step-done-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .step-done-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--success);
+    margin: 0;
+  }
+  .step-title {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .target-banner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .target-box {
+    display: flex;
+    flex-direction: column;
+  }
+  .target-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+  .target-value {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+  .step-body {
+    font-size: 1.02rem;
+    color: var(--text);
+  }
+  .step-body p {
+    margin: 0 0 10px;
+  }
+  .step-body p:last-child {
+    margin-bottom: 0;
+  }
+  .hl {
+    display: inline-block;
+    background: #FDE7D8;
+    color: #8F3D1E;
+    font-weight: 800;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 1px solid #F3C4A8;
+  }
+  .step-note {
+    margin-top: 12px;
+    font-size: 0.88rem;
+    color: var(--text-light);
+    background: #F6F0E8;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border-left: 4px solid var(--border);
+  }
+
+  /* 暖色系術語做法提示框 */
+  .term-box {
+    margin-top: 14px;
+    background: var(--tip-bg);
+    border: 1.5px solid var(--tip-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .term-box-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--tip-title);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .term-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .term-item {
+    font-size: 0.88rem;
+    color: #4A3828;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #F1D9B5;
+  }
+  .term-name {
+    font-weight: 800;
+    color: #9A4E15;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* 上一步 / 下一步 大型按鈕列 */
+  .nav-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .btn-nav {
+    height: 54px;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn-nav:active:not(:disabled) { transform: scale(0.97); }
+  .btn-prev {
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-prev:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-next {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(184, 107, 75, 0.28);
+  }
+  .btn-next.done {
+    background: var(--success);
+    box-shadow: 0 4px 12px rgba(78, 122, 91, 0.28);
+  }
+
+  /* 快速跳轉目錄選單 */
+  .jump-box {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .jump-box label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+  .jump-select {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  /* 底部懸浮雙計數器 */
+  .counter-dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 252, 248, 0.97);
+    backdrop-filter: blur(8px);
+    border-top: 2px solid var(--primary);
+    box-shadow: 0 -4px 16px rgba(62, 51, 44, 0.14);
+    z-index: 100;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .counter-inner {
+    max-width: 580px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+  }
+  .counter-box {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .counter-box.main {
+    background: var(--accent-bg);
+    border-color: var(--primary);
+  }
+  .counter-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .counter-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .btn-reset {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    color: var(--text-light);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-reset:active { background: var(--secondary); }
+  .counter-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .btn-step {
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s;
+  }
+  .btn-step:active { transform: scale(0.95); }
+  .btn-minus {
+    width: 46px;
+    background: #E8DCD0;
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+  .btn-plus {
+    flex: 1;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 1.15rem;
+    box-shadow: 0 3px 8px rgba(184, 107, 75, 0.3);
+  }
+  .btn-plus.sub {
+    background: #7A6B60;
+    box-shadow: 0 3px 8px rgba(122, 107, 96, 0.25);
+  }
+  .counter-num {
+    min-width: 48px;
+    text-align: center;
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-num.sub {
+    color: var(--text);
+    font-size: 1.5rem;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="index.html" class="btn-back">← 返回總目錄</a>
+      <span class="save-badge">● 進度自動儲存</span>
+    </div>
+
+    <div class="header-card">
+      <div class="title-row">
+        <h1>🧢 巴拉克拉法帽 <span class="size-pill">尺寸：F（FREE）</span></h1>
+        <button type="button" class="btn-toggle-spec" id="btnToggleSpec" onclick="toggleSpec()">材料與尺寸表 ▼</button>
+      </div>
+
+      <div class="spec-drawer" id="specDrawer">
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span class="spec-label">成品尺寸</span>
+            <span class="spec-val">平量單面寬 27cm，高 49cm</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">織片密度（5mm 平針）</span>
+            <span class="spec-val">17 針 × 26 段 (10×10cm)</span>
+          </div>
+          <div class="spec-item full">
+            <span class="spec-label">所需材料</span>
+            <span class="spec-val">Regal Wool / 2mm 羊毛尼龍混紡線 (100g/顆) 2 顆、18mm 鈕扣 2 顆</span>
+          </div>
+          <div class="spec-item full">
+            <span class="spec-label">使用工具</span>
+            <span class="spec-val">5mm 輪針 2 組（收針時會多用到一組。連接線長度 80cm 或 60cm 皆可，替換式輪針或固定式輪針均可使用）、段數記號圈、毛線縫針</span>
+          </div>
+          <div class="spec-item full">
+            <span class="spec-label">尺寸說明</span>
+            <span class="spec-val">FREE（請透過線材粗細來調整尺寸。用較細的線編織，尺寸會變小；用較粗的線編織，尺寸則會變大。）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 進度條 -->
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressText">步驟 1 / 21</span>
+        <span id="progressPercent">5%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width: 5%;"></div>
+      </div>
+    </div>
+
+    <!-- 當前單一步驟卡片 -->
+    <div id="stepCardContainer"></div>
+
+    <!-- 上一步 / 下一步 導覽按鈕 -->
+    <div class="nav-buttons">
+      <button type="button" class="btn-nav btn-prev" id="btnPrev" onclick="goStep(-1)">← 上一步</button>
+      <button type="button" class="btn-nav btn-next" id="btnNext" onclick="goStep(1)">下一步 →</button>
+    </div>
+
+    <!-- 快速跳轉選單 -->
+    <div class="jump-box">
+      <label for="jumpSelect">快速跳至：</label>
+      <select id="jumpSelect" class="jump-select" onchange="jumpToStep(this.value)"></select>
+    </div>
+  </div>
+
+  <!-- 底部固定計數器 -->
+  <div class="counter-dock">
+    <div class="counter-inner">
+      <div class="counter-box main">
+        <div class="counter-header">
+          <span class="counter-label">目前段數</span>
+          <button type="button" class="btn-reset" onclick="resetCounter('row')">歸零</button>
+        </div>
+        <div class="counter-controls">
+          <button type="button" class="btn-step btn-minus" onclick="changeCounter('row', -1)">－1</button>
+          <div class="counter-num" id="rowCountDisplay">0</div>
+          <button type="button" class="btn-step btn-plus" onclick="changeCounter('row', 1)">＋1 段</button>
+        </div>
+      </div>
+
+      <div class="counter-box">
+        <div class="counter-header">
+          <span class="counter-label">加減針／循環次數</span>
+          <button type="button" class="btn-reset" onclick="resetCounter('rep')">歸零</button>
+        </div>
+        <div class="counter-controls">
+          <button type="button" class="btn-step btn-minus" onclick="changeCounter('rep', -1)">－1</button>
+          <div class="counter-num sub" id="repCountDisplay">0</div>
+          <button type="button" class="btn-step btn-plus sub" onclick="changeCounter('rep', 1)">＋1 次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'knit_balaclava_detailed_v2';
+
+  // 術語與針法說明庫（嚴格採用原圖定義與標準技法）
+  const TERM_DICT = {
+    '別線羅紋起針法 (Provisional Tubular Cast-On)': '先用與 Regal Wool 粗細相近的別線起 53 針，取 1 股 Regal Wool 線鬆鬆地織 3 段平針（第 1 段織下針、第 2 段織上針、第 3 段織下針），再挑起起針處背面的別線渡線與針目交替編織擴增至共 103 針，拆除別線即形成圓潤雙面管狀羅紋邊。',
+    '長尾起針': '將毛線預留足夠長度（約起針寬度的 3～4 倍），利用拇指與食指撐開線圈同時繞線起針，形成具彈性的起針邊緣。',
+    '以同花樣編織': '【原圖定義】看到下面是 V 字形就織下針，看到是 － 字形就織上針。',
+    'SK2P（右上3併針）': '【原圖定義】將第 1 針以織下針的方向滑針，接著將第 2 針和第 3 針一起織 K2tog，最後把一開始滑過的第 1 針套過剛剛併針完的針目（總共減少 2 針）。',
+    'K2tog（左上2併針）': '【原圖定義】將 2 針一起織成下針。',
+    '掛針（YO）': '將毛線由前向後繞過右手棒針一次形成一個新針目（用來製作鈕扣洞；下一段遇到掛針針目時，依 1x1 羅紋針規律在該處織下針）。',
+    'M1L': '【原圖定義】用左手棒針將針目之間的橫線由前向後挑起，再用右手棒針穿入線圈後方織下針。',
+    'M1R': '【原圖定義】用左手棒針將針目之間的橫線由後向前挑起，再用右手棒針穿入線圈前方織下針。',
+    '捲加針': '將毛線在右手拇指上繞一個圈形成交叉線圈，直接套入右手棒針作為新增加的針目（本步驟用於編織臉部開口下緣前襟）。',
+    'SSK（右上2併針）': '【原圖定義】將第 1 針以織下針的方向滑針，再將第 2 針以織上針的方向滑針，最後用左手棒針穿入這 2 針的線圈前方織下針。',
+    '三支棒針收針法 (3 Needle Bind Off)': '將兩片織片正面相對、針目平均分在兩支平行棒針上，用第 3 支 5mm 棒針同時穿入前後兩支棒針的第 1 針織下針，重複織出 2 針後將前一針套收過去，逐針完成立體接縫收針。',
+    'I-cord（圓筒繩編織）': '使用兩頭尖棒針或輪針起 3 針織下針，織完 3 針後不翻面，直接將針目推到棒針另一端，將工作線從織片後方拉緊帶回右側繼續織 3 下針，重複形成立體圓繩。',
+    '全下針的段對段縫合 (Kitchener Stitch)': '使用毛線縫針進行無痕彈性縫合（將反折內摺邊緣與反面一直排的下針逐針縫合），形成中空軌道讓 I-cord 綁帶順利穿過。'
+  };
+
+  function h(val) {
+    return `<span class="hl">${val}</span>`;
+  }
+
+  // 嚴格按照原圖 Page 1~4 的每一段與每一個階段拆解為依序推進的步驟
+  const STEPS = [
+    {
+      part: '1. 起針 & 羅紋',
+      title: '步驟 1：起針至共 103 針',
+      stsSummary: '起針共 103 針',
+      rowSummary: '起針階段（完成後準備織正面）',
+      body: `
+        <p>使用接上 60cm 或 80cm 連接線的 <strong>5mm 輪針</strong>，任選以下一種起針方式：</p>
+        <p>• <strong>別線羅紋起針法</strong>：先使用與 Regal Wool 粗細相近的別線起 ${h('53 針')}，接著取 1 股 Regal Wool 線，鬆鬆地織 3 段平針（第 1 段織下針、第 2 段織上針、第 3 段織下針），再使用別線羅紋起針法（Provisional Tubular Cast-On）將針數擴增至共 ${h('103 針')}。</p>
+        <p>• <strong>直接長尾起針</strong>：若手邊沒有別線，或覺得別線羅紋起針法難度太高，也可以直接<strong>長尾起針 ${h('103 針')}</strong>。</p>
+      `,
+      terms: ['別線羅紋起針法 (Provisional Tubular Cast-On)', '長尾起針']
+    },
+    {
+      part: '1. 起針 & 羅紋',
+      title: '步驟 2：基礎 1x1 羅紋（第 1～2 段共 3 次）',
+      stsSummary: '維持 103 針',
+      rowSummary: '第 1～2 段重複總共 3 次（共 6 段）',
+      body: `
+        <p><strong>第 1 段（正面）</strong>：2 下針、重複［1 上針、1 下針］直到剩下最後 3 針、1 上針、2 下針</p>
+        <p><strong>第 2 段（反面）</strong>：2 上針、重複［1 下針、1 上針］直到剩下最後 3 針、1 下針、2 上針</p>
+        <p>重複上述第 1～2 段<strong>總共 ${h('3 次')}</strong>。</p>
+      `,
+      terms: []
+    },
+    {
+      part: '1. 起針 & 羅紋',
+      title: '步驟 3：第 1 次「減針 & 鈕扣洞段（正面）」',
+      stsSummary: '103 針 → 95 針（減少 8 針）',
+      rowSummary: '編織 1 段（正面）',
+      body: `
+        <p><strong>減針 & 鈕扣洞段（正面）</strong>：</p>
+        <p>以同花樣編織 13 針、<strong>SK2P</strong>、以同花樣編織 21 針、<strong>SK2P</strong>、以同花樣編織 21 針、<strong>SK2P</strong>、以同花樣編織 23 針、<strong>SK2P</strong>、以同花樣編織到剩下最後 5 針、<strong>掛針</strong>、<strong>K2tog</strong>、1 上針、2 下針。</p>
+        <p>完成此段後，目前棒針上有 ${h('95 針')}。</p>
+      `,
+      terms: ['以同花樣編織', 'SK2P（右上3併針）', '掛針（YO）', 'K2tog（左上2併針）']
+    },
+    {
+      part: '1. 起針 & 羅紋',
+      title: '步驟 4：第 1 次減針後繼續編織 13 段羅紋',
+      stsSummary: '維持 95 針',
+      rowSummary: '以同花樣繼續編織 13 段（結束在反面）',
+      body: `
+        <p>接著<strong>以同花樣繼續編織 ${h('13 段')}</strong>。織完這 13 段後，下一段將會是正面。</p>
+      `,
+      note: '織完減針 & 鈕扣洞的下一段（第 1 段反面），如果遇到掛針的針目，請依照 1x1 羅紋針的規律，在該處織下針。',
+      terms: ['以同花樣編織']
+    },
+    {
+      part: '1. 起針 & 羅紋',
+      title: '步驟 5：第 2 次「減針 & 鈕扣洞段（正面）」',
+      stsSummary: '95 針 → 87 針（減少 8 針）',
+      rowSummary: '編織 1 段（正面）',
+      body: `
+        <p><strong>減針 & 鈕扣洞段（正面）</strong>：</p>
+        <p>以同花樣編織 13 針、<strong>SK2P</strong>、以同花樣編織 19 針、<strong>SK2P</strong>、以同花樣編織 19 針、<strong>SK2P</strong>、以同花樣編織 19 針、<strong>SK2P</strong>、以同花樣編織到剩下最後 5 針、<strong>掛針</strong>、<strong>K2tog</strong>、1 上針、2 下針。</p>
+        <p>完成此段後，目前棒針上有 ${h('87 針')}。</p>
+      `,
+      terms: ['以同花樣編織', 'SK2P（右上3併針）', '掛針（YO）', 'K2tog（左上2併針）']
+    },
+    {
+      part: '1. 起針 & 羅紋',
+      title: '步驟 6：第 2 次減針後繼續編織 7 段（完成羅紋）',
+      stsSummary: '維持 87 針',
+      rowSummary: '以同花樣繼續編織 7 段（結束在反面）',
+      body: `
+        <p>接著<strong>以同花樣繼續編織 ${h('7 段')}</strong>（下一段遇到掛針處時，一樣依 1x1 羅紋針規律織下針）。</p>
+        <p>到這裡<strong>羅紋已全部完成</strong>。下一段將會是正面。</p>
+      `,
+      terms: ['以同花樣編織']
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 7：帽身第 1 段（正面、右側捲加針 5 針）',
+      stsSummary: '87 針 → 93 針（增加 6 針）',
+      rowSummary: '編織 1 段（第 1 段正面）',
+      body: `
+        <p>繼續使用 <strong>5mm 棒針</strong>編織：</p>
+        <p><strong>第 1 段（正面）</strong>：4 下針、1 上針、<strong>M1L</strong>、織下針到剩下最後 5 針、1 上針、4 下針、<strong>捲加針 ${h('5 針')}</strong>。</p>
+        <p>（M1L 1 次、捲加針 5 針，共增加 6 針，目前棒針上為 ${h('93 針')}。）</p>
+      `,
+      terms: ['M1L', '捲加針']
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 8：帽身第 2 段（反面、左側捲加針 5 針）與放置記號圈',
+      stsSummary: '93 針 → 98 針（增加 5 針）',
+      rowSummary: '編織 1 段（第 2 段反面）＋ 放置 2 個記號圈',
+      body: `
+        <p><strong>第 2 段（反面）</strong>：包含前一段捲加針的部分共織 9 上針、1 下針、織上針到剩下最後 5 針、1 下針、4 上針、<strong>捲加針 ${h('5 針')}</strong>（共增加 5 針，目前為 ${h('98 針')}）。</p>
+        <p><strong>放置記號圈</strong>：用 2 個段數記號圈，將針數分為 ${h('48 / 2 / 48 針')}（從邊緣開始數 48 針放入 1 個段數記號圈，接著再數 2 針放入 1 個段數記號圈，確認剩下的針數是否為 48 針）。</p>
+      `,
+      terms: ['捲加針']
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 9：帽身第 3 段（正面、中央兩側加 2 針）',
+      stsSummary: '98 針 → 100 針（增加 2 針）',
+      rowSummary: '編織 1 段（第 3 段正面）',
+      body: `
+        <p><strong>第 3 段（正面）</strong>：包含前一段捲加針的部分共織 9 下針、1 上針、織下針到記號圈前、<strong>M1R</strong>、滑記號圈、2 下針、滑記號圈、<strong>M1L</strong>、織下針到剩下最後 10 針、1 上針、9 下針（增加 2 針，目前為 ${h('100 針')}）。</p>
+      `,
+      terms: ['M1R', 'M1L']
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 10：帽身第 4 段（反面）',
+      stsSummary: '維持 100 針',
+      rowSummary: '編織 1 段（第 4 段反面）',
+      body: `
+        <p><strong>第 4 段（反面）</strong>：9 上針、1 下針、織上針到剩下最後 10 針、1 下針、9 上針。</p>
+      `,
+      terms: []
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 11：帽身第 5 段（正面、中央兩側加 2 針）',
+      stsSummary: '100 針 → 102 針（增加 2 針）',
+      rowSummary: '編織 1 段（第 5 段正面）',
+      body: `
+        <p><strong>第 5 段（正面）</strong>：9 下針、1 上針、織下針到記號圈前、<strong>M1R</strong>、滑記號圈、2 下針、滑記號圈、<strong>M1L</strong>、織下針到剩下最後 10 針、1 上針、9 下針（增加 2 針，目前為 ${h('102 針')}）。</p>
+      `,
+      terms: ['M1R', 'M1L']
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 12：帽身第 6 段（反面）',
+      stsSummary: '維持 102 針',
+      rowSummary: '編織 1 段（第 6 段反面）',
+      body: `
+        <p><strong>第 6 段（反面）</strong>：9 上針、1 下針、織上針到剩下最後 10 針、1 下針、9 上針。</p>
+      `,
+      terms: []
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 13：帽身第 7 段（正面、中央兩側加 2 針）',
+      stsSummary: '102 針 → 104 針（增加 2 針）',
+      rowSummary: '編織 1 段（第 7 段正面）',
+      body: `
+        <p><strong>第 7 段（正面）</strong>：9 下針、1 上針、織下針到記號圈前、<strong>M1R</strong>、滑記號圈、2 下針、滑記號圈、<strong>M1L</strong>、織下針到剩下最後 10 針、1 上針、9 下針（增加 2 針）。</p>
+        <p>此時針數已從 98 針增加共 6 針，目前棒針上有 ${h('104 針')}。</p>
+      `,
+      terms: ['M1R', 'M1L']
+    },
+    {
+      part: '2. 編織帽身',
+      title: '步驟 14：帽身以同花樣直織至 25 公分',
+      stsSummary: '維持 104 針',
+      rowSummary: '從羅紋針上方算起達 25 公分（準備織正面）',
+      body: `
+        <p>接著<strong>以同花樣繼續編織</strong>（兩側前襟維持 9 下針、1 上針／反面 9 上針、1 下針，中間織平針），直到從羅紋針上方開始測量，<strong>長度達 ${h('25 公分')} 為止</strong>。</p>
+        <p>編織過程中可以將原本的 2 個記號圈取下。</p>
+      `,
+      terms: ['以同花樣編織']
+    },
+    {
+      part: '3. 帽身減針段',
+      title: '步驟 15：帽頂減針第一階段（第 1～4 段共 4 次）',
+      stsSummary: '104 針 → 96 針（減針 4 次，共減少 8 針）',
+      rowSummary: '第 1～4 段重複共 4 次（共 16 段）',
+      body: `
+        <p>當長度達 ${h('25 公分')} 且準備要織正面時，先將 1 個記號圈扣在 104 針的正中間，將針數區分為 ${h('52 針 / 記號圈 / 52 針')}。</p>
+        <p><strong>第 1 段（正面、減針段）</strong>：9 下針、1 上針、織下針到記號圈前剩 2 針、<strong>SSK</strong>、滑記號圈、<strong>K2tog</strong>、織下針到剩下最後 10 針、1 上針、9 下針（減少 2 針）</p>
+        <p><strong>第 2 段（反面）</strong>：以同花樣繼續編織</p>
+        <p><strong>第 3 段（正面）</strong>：以同花樣繼續編織</p>
+        <p><strong>第 4 段（反面）</strong>：以同花樣繼續編織</p>
+        <p>重複上述<strong>第 1～4 段共 ${h('4 次')}</strong>（此階段完成 4 次減針，棒針上剩下 ${h('96 針')}）。</p>
+      `,
+      terms: ['SSK（右上2併針）', 'K2tog（左上2併針）', '以同花樣編織']
+    },
+    {
+      part: '3. 帽身減針段',
+      title: '步驟 16：帽頂減針第二階段（僅第 1～2 段共 4 次）',
+      stsSummary: '96 針 → 88 針（再減針 4 次，累計 8 次減針）',
+      rowSummary: '僅重複第 1～2 段共 4 次（共 8 段）',
+      body: `
+        <p>接著<strong>僅重複第 1～2 段共 ${h('4 次')}</strong>：</p>
+        <p><strong>第 1 段（正面、減針段）</strong>：9 下針、1 上針、織下針到記號圈前剩 2 針、<strong>SSK</strong>、滑記號圈、<strong>K2tog</strong>、織下針到剩下最後 10 針、1 上針、9 下針（減少 2 針）</p>
+        <p><strong>第 2 段（反面）</strong>：以同花樣繼續編織</p>
+        <p>減針段總共織了 ${h('8 次')}，目前棒針上剩下 ${h('88 針')}。</p>
+      `,
+      terms: ['SSK（右上2併針）', 'K2tog（左上2併針）', '以同花樣編織']
+    },
+    {
+      part: '3. 帽身減針段',
+      title: '步驟 17：帽頂三支棒針收針與後腦勺塑形',
+      stsSummary: '88 針平均分 44 / 44 針收針',
+      rowSummary: '完成帽頂封口',
+      body: `
+        <p>將織片<strong>正面朝內對折</strong>，從正中間拉出連接線。將針數平均分在兩支棒針上（各 44 針），接著準備另一支 <strong>5mm 棒針</strong>，以<strong>三支棒針收針法 (3 Needle Bind Off)</strong> 收針。</p>
+        <p>為了避免後腦勺部分看起來太尖，收針完成後，可用剩餘的線頭和毛線縫針將後腦勺部分縫合固定在內側。</p>
+      `,
+      note: '如果手邊沒有同尺寸的備用棒針，可以將針目移至比 5mm 更小號的針上，再使用 5mm 棒針進行三支棒針收針。',
+      terms: ['三支棒針收針法 (3 Needle Bind Off)']
+    },
+    {
+      part: '4. 編織 I-cord 綁帶',
+      title: '步驟 18：編織 120 公分 I-cord 綁帶',
+      stsSummary: '長尾起針 3 針',
+      rowSummary: '編織長度達 120 公分',
+      body: `
+        <p>使用 <strong>5mm 棒針</strong>長尾起針 ${h('3 針')}，編織 ${h('120 公分')} 長的 <strong>I-cord</strong>。</p>
+        <p>最後剪線，用毛線縫針將線穿過最後 3 個針目，並拉緊固定。</p>
+      `,
+      terms: ['長尾起針', 'I-cord（圓筒繩編織）']
+    },
+    {
+      part: '5. 縫製綁帶軌道',
+      title: '步驟 19：反折臉部邊緣並縫合綁帶軌道',
+      stsSummary: '沿反面一直排下針縫合',
+      rowSummary: '邊穿入綁帶邊縫合全圈',
+      body: `
+        <p>將綁帶要通過的部分向內摺，沿著反面一直排的下針，以<strong>全下針的段對段縫合 (Kitchener Stitch)</strong> 進行縫合。</p>
+        <p>建議<strong>一邊將完成的 I-cord 綁帶穿入，一邊縫合</strong>，避免軌道縫好後綁帶不易穿過。</p>
+      `,
+      terms: ['全下針的段對段縫合 (Kitchener Stitch)']
+    },
+    {
+      part: '6. 縫鈕釦',
+      title: '步驟 20：縫上 2 顆 18mm 鈕扣並藏線頭完工',
+      stsSummary: '縫合 18mm 鈕扣 2 顆',
+      rowSummary: '完成整件巴拉克拉法帽',
+      body: `
+        <p>在下方羅紋處 2 個鈕扣洞的對應位置縫上 <strong>18mm 鈕扣 ${h('2 顆')}</strong>，並將剩餘線頭藏好，作品就完成了！</p>
+      `,
+      terms: []
+    }
+  ];
+
+  let state = {
+    currentStepIdx: 0,
+    rowCount: 0,
+    repCount: 0,
+    specOpen: false,
+    completedSteps: {}
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        state = { ...state, ...JSON.parse(saved) };
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function toggleSpec() {
+    state.specOpen = !state.specOpen;
+    saveState();
+    document.getElementById('specDrawer').classList.toggle('open', state.specOpen);
+    document.getElementById('btnToggleSpec').textContent = state.specOpen ? '收合材料表 ▲' : '材料與尺寸表 ▼';
+  }
+
+  function toggleCurrentStepDone(checked) {
+    state.completedSteps[state.currentStepIdx] = checked;
+    saveState();
+    renderAll();
+  }
+
+  function goStep(delta) {
+    const nextIdx = state.currentStepIdx + delta;
+    if (nextIdx >= 0 && nextIdx < STEPS.length) {
+      if (delta > 0) {
+        state.completedSteps[state.currentStepIdx] = true;
+      }
+      state.currentStepIdx = nextIdx;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function jumpToStep(val) {
+    const idx = parseInt(val, 10);
+    if (!isNaN(idx)) {
+      state.currentStepIdx = idx;
+      saveState();
+      renderAll();
+    }
+  }
+
+  function changeCounter(type, delta) {
+    if (type === 'row') {
+      state.rowCount = Math.max(0, state.rowCount + delta);
+      document.getElementById('rowCountDisplay').textContent = state.rowCount;
+    } else {
+      state.repCount = Math.max(0, state.repCount + delta);
+      document.getElementById('repCountDisplay').textContent = state.repCount;
+    }
+    saveState();
+  }
+
+  function resetCounter(type) {
+    if (type === 'row') {
+      state.rowCount = 0;
+      document.getElementById('rowCountDisplay').textContent = 0;
+    } else {
+      state.repCount = 0;
+      document.getElementById('repCountDisplay').textContent = 0;
+    }
+    saveState();
+  }
+
+  function renderAll() {
+    if (state.currentStepIdx >= STEPS.length) state.currentStepIdx = STEPS.length - 1;
+    if (state.currentStepIdx < 0) state.currentStepIdx = 0;
+
+    // 材料抽屜狀態
+    document.getElementById('specDrawer').classList.toggle('open', !!state.specOpen);
+    document.getElementById('btnToggleSpec').textContent = state.specOpen ? '收合材料表 ▲' : '材料與尺寸表 ▼';
+
+    // 計數器數字
+    document.getElementById('rowCountDisplay').textContent = state.rowCount;
+    document.getElementById('repCountDisplay').textContent = state.repCount;
+
+    // 進度條
+    const cur = state.currentStepIdx;
+    const total = STEPS.length;
+    const pct = Math.round(((cur + 1) / total) * 100);
+    document.getElementById('progressText').textContent = `步驟 ${cur + 1} / ${total}`;
+    document.getElementById('progressPercent').textContent = `${pct}%`;
+    document.getElementById('progressFill').style.width = `${pct}%`;
+
+    // 渲染當前步驟卡片
+    const step = STEPS[cur];
+    const isChecked = !!state.completedSteps[cur];
+
+    let termsHtml = '';
+    if (step.terms && step.terms.length > 0) {
+      const itemsHtml = step.terms.map(t => {
+        const desc = TERM_DICT[t] || '';
+        return `<li class="term-item"><span class="term-name">🔸 ${t}</span>${desc}</li>`;
+      }).join('');
+      termsHtml = `
+        <div class="term-box">
+          <div class="term-box-title">🧶 本步驟針法與術語做法提示</div>
+          <ul class="term-list">${itemsHtml}</ul>
+        </div>
+      `;
+    }
+
+    document.getElementById('stepCardContainer').innerHTML = `
+      <div class="step-card">
+        <div class="step-top-row">
+          <span class="step-part-badge">${step.part}</span>
+          <label class="step-done-check">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCurrentStepDone(this.checked)">
+            <span>${isChecked ? '已完成此步驟' : '標記完成'}</span>
+          </label>
+        </div>
+        <h2 class="step-title">${step.title}</h2>
+        <div class="target-banner">
+          <div class="target-box">
+            <span class="target-label">針數變化 / 目標針數</span>
+            <span class="target-value">${step.stsSummary}</span>
+          </div>
+          <div class="target-box">
+            <span class="target-label">目標段數 / 公分數</span>
+            <span class="target-value">${step.rowSummary}</span>
+          </div>
+        </div>
+        <div class="step-body">${step.body}</div>
+        ${step.note ? `<div class="step-note">💡 ${step.note}</div>` : ''}
+        ${termsHtml}
+      </div>
+    `;
+
+    // 上一步 / 下一步 按鈕
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    btnPrev.disabled = (cur === 0);
+    if (cur === total - 1) {
+      btnNext.textContent = '🎉 已是最後一步';
+      btnNext.classList.add('done');
+      btnNext.disabled = true;
+    } else {
+      btnNext.textContent = '完成並前往下一步 →';
+      btnNext.classList.remove('done');
+      btnNext.disabled = false;
+    }
+
+    // 快速跳轉下拉選單
+    const jumpSelect = document.getElementById('jumpSelect');
+    jumpSelect.innerHTML = STEPS.map((s, idx) => {
+      const mark = state.completedSteps[idx] ? '✓ ' : '';
+      return `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${mark}${s.title}</option>`;
+    }).join('');
+  }
+
+  loadState();
+  renderAll();
+</script>
+</body>
+</html>

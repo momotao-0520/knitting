@@ -10,311 +10,341 @@
     --card-bg: #FFFFFF;
     --primary: #B86B4B;
     --primary-dark: #9A5336;
-    --secondary: #E8DCD0;
-    --icon-bg: #F7EDE2;
+    --secondary: #EFE6DC;
+    --accent-bg: #FDF3EC;
     --text: #3E332C;
     --text-light: #7A6B60;
-    --border: #E5D7C8;
-    --shadow: 0 4px 12px rgba(62, 51, 44, 0.08);
+    --border: #E2D3C3;
+    --success: #4E7A5B;
+    --shadow: 0 4px 12px rgba(62, 51, 44, 0.06);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 0;
+    padding: 0 0 36px 0;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
     background-color: var(--bg);
     color: var(--text);
     line-height: 1.5;
   }
   .container {
-    max-width: 540px;
+    max-width: 580px;
     margin: 0 auto;
-    padding: 20px 16px 48px;
+    padding: 20px 16px;
   }
-  header {
+  .hero {
     text-align: center;
-    padding: 12px 0 20px;
+    padding: 12px 8px 20px;
   }
-  header h1 {
-    margin: 0;
-    font-size: 1.75rem;
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.78rem;
     font-weight: 800;
+    color: var(--primary-dark);
+    background: var(--accent-bg);
+    border: 1px solid #F0CBB4;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.75rem;
+    font-weight: 900;
     color: var(--text);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
-  header p {
-    margin: 6px 0 0;
-    font-size: 0.95rem;
+  .hero-sub {
+    margin: 0;
+    font-size: 0.92rem;
     color: var(--text-light);
+    font-weight: 600;
   }
+
+  /* 頂部換算器入口卡片 */
   .calc-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    gap: 14px;
+    background: linear-gradient(135deg, #B86B4B 0%, #9E5436 100%);
     color: #FFFFFF;
     text-decoration: none;
-    padding: 20px 22px;
-    border-radius: 18px;
-    box-shadow: 0 6px 16px rgba(184, 107, 75, 0.28);
-    margin-bottom: 28px;
-    transition: transform 0.15s ease;
+    padding: 18px 18px;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(184, 107, 75, 0.28);
+    margin-bottom: 24px;
+    transition: transform 0.12s;
   }
-  .calc-banner:active {
-    transform: scale(0.98);
-  }
-  .calc-banner-text h2 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-  }
-  .calc-banner-text p {
-    margin: 4px 0 0;
-    font-size: 0.9rem;
-    opacity: 0.92;
-  }
-  .calc-banner-arrow {
-    font-size: 1.5rem;
-    font-weight: bold;
-    background: rgba(255,255,255,0.2);
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
+  .calc-banner:active { transform: scale(0.98); }
+  .calc-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .section-title {
+  .calc-info { flex: 1; }
+  .calc-title {
     font-size: 1.15rem;
-    font-weight: 700;
-    margin: 0 0 14px 4px;
+    font-weight: 800;
+    margin: 0 0 3px;
+  }
+  .calc-desc {
+    font-size: 0.84rem;
+    opacity: 0.92;
+    margin: 0;
+  }
+  .calc-arrow {
+    font-size: 1.3rem;
+    font-weight: 800;
+    opacity: 0.9;
+  }
+
+  /* 作品清單標題 */
+  .section-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
     color: var(--text);
   }
+  .section-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+
+  /* 作品卡片清單 */
   .project-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
   .project-card {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 14px;
     background: var(--card-bg);
     border: 1.5px solid var(--border);
-    border-radius: 16px;
-    padding: 16px 18px;
+    border-radius: 18px;
+    padding: 14px 16px;
     text-decoration: none;
     color: var(--text);
     box-shadow: var(--shadow);
-    transition: transform 0.12s ease, border-color 0.12s ease;
+    transition: transform 0.12s, border-color 0.15s;
   }
   .project-card:active {
     transform: scale(0.985);
     border-color: var(--primary);
+    background: #FFFDFB;
   }
-  .project-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .project-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    background-color: var(--icon-bg);
-    border: 1px solid var(--border);
+  .garment-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    background: var(--accent-bg);
+    border: 1px solid #F0CBB4;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    padding: 6px;
   }
-  .project-icon svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+  .project-body {
+    flex: 1;
+    min-width: 0;
   }
-  .project-info {
+  .project-top {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
   }
-  .project-title {
-    font-size: 1.15rem;
-    font-weight: 700;
+  .project-name {
+    font-size: 1.12rem;
+    font-weight: 800;
     color: var(--text);
+    margin: 0;
+  }
+  .size-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--text);
+  }
+  .size-tag.ready {
+    background: #EBF3EE;
+    color: var(--success);
   }
   .project-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .badge {
-    font-size: 0.82rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background-color: var(--secondary);
-    color: var(--text);
-  }
-  .badge-status {
-    font-size: 0.8rem;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background-color: #F3ECE4;
+    font-size: 0.84rem;
     color: var(--text-light);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .project-arrow {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
+    font-weight: 800;
     color: var(--primary);
-    font-weight: bold;
-    padding-left: 10px;
+    flex-shrink: 0;
   }
-  footer {
+  .footer-note {
     text-align: center;
-    margin-top: 32px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-light);
+    margin-top: 24px;
   }
 </style>
 </head>
 <body>
   <div class="container">
-    <header>
+    <header class="hero">
+      <div class="hero-badge">K-Style 棒針編織計數與換算</div>
       <h1>🧶 棒針編織小助手</h1>
-      <p>專屬編織進度計數與規格換算工具</p>
+      <p class="hero-sub">手機專屬分段計數器・自動儲存編織進度</p>
     </header>
 
+    <!-- 頂部顯眼換算器入口 -->
     <a href="calculator.html" class="calc-banner">
-      <div class="calc-banner-text">
-        <h2>📐 密度、針號與毛線換算器</h2>
-        <p>棒針尺寸對照・織片針段換算・毛線球數估算</p>
+      <div class="calc-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="3" width="20" height="22" rx="4" stroke="#FFFFFF" stroke-width="2.2"/>
+          <rect x="8" y="7" width="12" height="4.5" rx="1.5" fill="#FFFFFF"/>
+          <circle cx="9.5" cy="15.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="14" cy="15.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="18.5" cy="15.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="9.5" cy="20" r="1.4" fill="#FFFFFF"/>
+          <circle cx="14" cy="20" r="1.4" fill="#FFFFFF"/>
+          <circle cx="18.5" cy="20" r="1.4" fill="#FFFFFF"/>
+        </svg>
       </div>
-      <div class="calc-banner-arrow">→</div>
+      <div class="calc-info">
+        <div class="calc-title">密度、針號與毛線換算器</div>
+        <p class="calc-desc">自動帶入作品原版密度・針段與線量即時計算</p>
+      </div>
+      <div class="calc-arrow">→</div>
     </a>
 
-    <h2 class="section-title">📋 我的編織作品清單</h2>
+    <!-- 我的編織作品清單（無數字編號，專屬服飾插畫圖示） -->
+    <div class="section-header">
+      <h2 class="section-title">我的編織作品清單</h2>
+      <span class="section-count">點擊進入計數器</span>
+    </div>
+
     <div class="project-list">
-      <!-- 1. 柔暖落肩開襟衫 -->
+      <!-- 柔暖落肩開襟衫 -->
       <a href="cardigan.html" class="project-card">
-        <div class="project-left">
-          <div class="project-icon">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M23 12C26 16 38 16 41 12L56 22L50 34L44 29V52H20V29L14 34L8 22L23 12Z" fill="#DF9A78" stroke="#6E4735" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M23 12L32 26L41 12" stroke="#6E4735" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="32" y1="26" x2="32" y2="52" stroke="#6E4735" stroke-width="2.5"/>
-              <circle cx="32" cy="32" r="1.8" fill="#6E4735"/>
-              <circle cx="32" cy="39" r="1.8" fill="#6E4735"/>
-              <circle cx="32" cy="46" r="1.8" fill="#6E4735"/>
-              <line x1="20" y1="48" x2="44" y2="48" stroke="#6E4735" stroke-width="2" stroke-dasharray="2 2"/>
-            </svg>
-          </div>
-          <div class="project-info">
-            <div class="project-title">柔暖落肩開襟衫</div>
-            <div class="project-meta">
-              <span class="badge">目標尺寸：待設定</span>
-              <span class="badge-status">cardigan.html</span>
-            </div>
-          </div>
+        <div class="garment-icon">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+            <path d="M12 7L5 13L7 29H11V17L13 33H27L29 17V29H33L35 13L28 7H24L20 15L16 7H12Z" fill="#E8B89A" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="20" y1="15" x2="20" y2="33" stroke="#8F4A2B" stroke-width="2"/>
+            <circle cx="20" cy="19" r="1.2" fill="#8F4A2B"/>
+            <circle cx="20" cy="24" r="1.2" fill="#8F4A2B"/>
+            <circle cx="20" cy="29" r="1.2" fill="#8F4A2B"/>
+          </svg>
         </div>
-        <div class="project-arrow">❯</div>
+        <div class="project-body">
+          <div class="project-top">
+            <h3 class="project-name">柔暖落肩開襟衫</h3>
+            <span class="size-tag">尺寸：XS–3XL</span>
+          </div>
+          <p class="project-meta">6mm / 5mm 輪針・密度 12.5針×19段・25mm鈕扣6顆</p>
+        </div>
+        <div class="project-arrow">›</div>
       </a>
 
-      <!-- 2. 寬肩套頭毛衣 -->
+      <!-- 寬版落肩毛衣 -->
       <a href="pullover.html" class="project-card">
-        <div class="project-left">
-          <div class="project-icon">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M22 12C25 17 39 17 42 12L57 21L51 35L44 30V52H20V30L13 35L7 21L22 12Z" fill="#E6B88A" stroke="#6E4735" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M22 12C25 18 39 18 42 12" stroke="#6E4735" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M24 27L28 31L32 27L36 31L40 27" stroke="#6E4735" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="20" y1="47" x2="44" y2="47" stroke="#6E4735" stroke-width="2" stroke-dasharray="2 2"/>
-            </svg>
-          </div>
-          <div class="project-info">
-            <div class="project-title">寬肩套頭毛衣</div>
-            <div class="project-meta">
-              <span class="badge">目標尺寸：待設定</span>
-              <span class="badge-status">pullover.html</span>
-            </div>
-          </div>
+        <div class="garment-icon">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+            <path d="M13 7L5 13L7 29H11V17L12 33H28L29 17V29H33L35 13L27 7C25 10 15 10 13 7Z" fill="#DFC3A8" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M14 7C16 11 24 11 26 7" stroke="#8F4A2B" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="29" x2="28" y2="29" stroke="#8F4A2B" stroke-width="1.6"/>
+          </svg>
         </div>
-        <div class="project-arrow">❯</div>
+        <div class="project-body">
+          <div class="project-top">
+            <h3 class="project-name">寬版落肩毛衣</h3>
+            <span class="size-tag ready">尺寸：XS–3XL</span>
+          </div>
+          <p class="project-meta">6mm / 5mm 輪針・密度 12.5針×19段・TEDDY WOOL 30</p>
+        </div>
+        <div class="project-arrow">›</div>
       </a>
 
-      <!-- 3. V領背心 -->
+      <!-- 柔霧百搭 V 領背心 -->
       <a href="vest.html" class="project-card">
-        <div class="project-left">
-          <div class="project-icon">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M22 12L32 28L42 12L49 16C46 22 46 28 48 33V52H16V33C18 28 18 22 15 16L22 12Z" fill="#C9A882" stroke="#6E4735" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M20 14L32 32L44 14" stroke="#6E4735" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="16" y1="47" x2="48" y2="47" stroke="#6E4735" stroke-width="2" stroke-dasharray="2 2"/>
-            </svg>
-          </div>
-          <div class="project-info">
-            <div class="project-title">V領背心</div>
-            <div class="project-meta">
-              <span class="badge">目標尺寸：待設定</span>
-              <span class="badge-status">vest.html</span>
-            </div>
-          </div>
+        <div class="garment-icon">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+            <path d="M12 7H16L20 17L24 7H28L31 15L29 33H11L9 15L12 7Z" fill="#E6C6B4" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M14 7L20 20L26 7" stroke="#8F4A2B" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="11" y1="29" x2="29" y2="29" stroke="#8F4A2B" stroke-width="1.6"/>
+          </svg>
         </div>
-        <div class="project-arrow">❯</div>
+        <div class="project-body">
+          <div class="project-top">
+            <h3 class="project-name">柔霧百搭 V 領背心</h3>
+            <span class="size-tag ready">尺寸：XS–3XL</span>
+          </div>
+          <p class="project-meta">7mm / 6mm 輪針・密度 11.5針×17段・粗馬海毛</p>
+        </div>
+        <div class="project-arrow">›</div>
       </a>
 
-      <!-- 4. 巴拉克拉法帽 -->
+      <!-- 韓系巴拉克拉法帽 -->
       <a href="balaclava.html" class="project-card">
-        <div class="project-left">
-          <div class="project-icon">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16 28C16 17 23 10 32 10C41 10 48 17 48 28V46C48 50 42 53 32 53C22 53 16 50 16 46V28Z" fill="#D89B84" stroke="#6E4735" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="32" cy="27" rx="10" ry="7" fill="#FAF6F0" stroke="#6E4735" stroke-width="2.3"/>
-              <path d="M20 42C25 44 39 44 44 42" stroke="#6E4735" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
-              <path d="M20 47C25 49 39 49 44 47" stroke="#6E4735" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
-            </svg>
-          </div>
-          <div class="project-info">
-            <div class="project-title">巴拉克拉法帽</div>
-            <div class="project-meta">
-              <span class="badge">目標尺寸：待設定</span>
-              <span class="badge-status">balaclava.html</span>
-            </div>
-          </div>
+        <div class="garment-icon">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+            <path d="M11 17C11 10.5 15 6 20 6C25 6 29 10.5 29 17V28L32 34H8L11 28V17Z" fill="#D9B79C" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="20" cy="16.5" rx="5.5" ry="6" fill="#FAF6F0" stroke="#8F4A2B" stroke-width="1.8"/>
+            <line x1="11" y1="27" x2="29" y2="27" stroke="#8F4A2B" stroke-width="1.6"/>
+          </svg>
         </div>
-        <div class="project-arrow">❯</div>
+        <div class="project-body">
+          <div class="project-top">
+            <h3 class="project-name">韓系巴拉克拉法帽</h3>
+            <span class="size-tag ready">尺寸：F（FREE）</span>
+          </div>
+          <p class="project-meta">5mm 輪針・密度 17針×26段・18mm鈕扣2顆</p>
+        </div>
+        <div class="project-arrow">›</div>
       </a>
 
-      <!-- 5. 三角兜帽圍巾 -->
+      <!-- 三角兜帽圍巾 -->
       <a href="hood_scarf.html" class="project-card">
-        <div class="project-left">
-          <div class="project-icon">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 12C20 12 36 11 43 19C49 26 47 36 41 39L52 51L43 54L33 41L23 54L14 51L25 39C18 35 16 22 20 12Z" fill="#E3B396" stroke="#6E4735" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M22 16C20 23 22 31 28 35" stroke="#6E4735" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M25 39H41" stroke="#6E4735" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="project-info">
-            <div class="project-title">三角兜帽圍巾</div>
-            <div class="project-meta">
-              <span class="badge">目標尺寸：待設定</span>
-              <span class="badge-status">hood_scarf.html</span>
-            </div>
-          </div>
+        <div class="garment-icon">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+            <path d="M13 7L26 9L28 19L15 21L13 7Z" fill="#E8C2A8" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M15 20L10 34H15L19 21" fill="#E8C2A8" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M21 20L25 34H30L25 19" fill="#E8C2A8" stroke="#8F4A2B" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <div class="project-arrow">❯</div>
+        <div class="project-body">
+          <div class="project-top">
+            <h3 class="project-name">三角兜帽圍巾</h3>
+            <span class="size-tag">待建立織圖</span>
+          </div>
+          <p class="project-meta">點擊進入三角兜帽圍巾計數器</p>
+        </div>
+        <div class="project-arrow">›</div>
       </a>
     </div>
 
-    <footer>
-      點擊作品卡片進入專屬計數器・進度自動儲存於本機瀏覽器
-    </footer>
+    <div class="footer-note">所有編織進度皆自動儲存於本機瀏覽器</div>
   </div>
 </body>
 </html>
