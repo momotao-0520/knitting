@@ -162,27 +162,30 @@
     margin-top: 6px;
   }
 
-  /* 模式切換膠囊 */
+  /* 模式切換膠囊 (2x2 四種換算與推算模式) */
   .mode-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .mode-btn {
-    padding: 8px 6px;
-    border-radius: 10px;
+    padding: 9px 6px;
+    border-radius: 11px;
     border: 1.5px solid var(--border);
     background: var(--bg);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 800;
     color: var(--text-light);
     cursor: pointer;
+    line-height: 1.35;
+    text-align: center;
   }
   .mode-btn.active {
     background: var(--primary);
     border-color: var(--primary);
     color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(184, 107, 75, 0.25);
   }
 
   /* 結果強調框 */
@@ -205,13 +208,16 @@
     padding: 10px;
     text-align: center;
   }
+  .result-item.full {
+    grid-column: 1 / -1;
+  }
   .result-label {
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--text-light);
   }
   .result-num {
-    font-size: 1.45rem;
+    font-size: 1.38rem;
     font-weight: 900;
     color: var(--primary-dark);
     margin: 2px 0;
@@ -221,12 +227,39 @@
     font-weight: 700;
     color: var(--text-light);
   }
+  .size-compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: #FFFFFF;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.82rem;
+    border: 1px solid #F0CBB4;
+  }
+  .size-compare-table th {
+    background: #F6E6D9;
+    color: var(--text);
+    padding: 6px 4px;
+    font-weight: 800;
+  }
+  .size-compare-table td {
+    padding: 6px 4px;
+    text-align: center;
+    border-top: 1px solid #F3E4D7;
+    font-weight: 700;
+  }
+  .size-compare-table tr.best-match {
+    background: #EBF3EE;
+    color: var(--success);
+    font-weight: 900;
+  }
   .advice-note {
     margin-top: 10px;
     font-size: 0.85rem;
     color: var(--text);
-    background: rgba(255,255,255,0.75);
-    padding: 8px 10px;
+    background: rgba(255,255,255,0.82);
+    padding: 9px 11px;
     border-radius: 10px;
   }
 
@@ -264,17 +297,17 @@
     <h1>🧮 密度、針號與毛線換算器</h1>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchTab('gauge', this)">密度與針段</button>
+      <button type="button" class="tab-btn active" onclick="switchTab('gauge', this)">密度與尺寸推算</button>
       <button type="button" class="tab-btn" onclick="switchTab('yarn', this)">毛線用量</button>
       <button type="button" class="tab-btn" onclick="switchTab('needle', this)">針號對照表</button>
     </div>
 
-    <!-- 功能二：密度與針數/段數換算器 -->
+    <!-- 功能二：密度、線徑棒針與製作尺寸推算器 -->
     <div id="panel-gauge" class="panel active">
       <div class="card">
-        <h2 class="card-title">📐 密度與針數／段數換算器</h2>
+        <h2 class="card-title">📐 密度與製作尺寸雙向推算器</h2>
         <div class="form-group">
-          <label for="projectSelect">選擇我的編織作品（自動帶入原版規格）</label>
+          <label for="projectSelect">選擇我的編織作品（自動帶入原版規格與全尺寸對照）</label>
           <select id="projectSelect" onchange="applyProjectPreset()">
             <option value="custom">── 手動輸入（不套用作品預設） ──</option>
             <option value="cardigan">柔暖落肩開襟衫（cardigan.html）</option>
@@ -283,7 +316,7 @@
             <option value="balaclava">韓系巴拉克拉法帽（balaclava.html）</option>
             <option value="hood_scarf">三角兜帽圍巾（hood_scarf.html）</option>
           </select>
-          <div class="preset-hint" id="presetInfo">選擇上方作品後，將自動帶入原版織圖的 10cm 密度、線材線徑、棒針尺寸與建議起針／尺寸。</div>
+          <div class="preset-hint" id="presetInfo">選擇上方作品後，將自動帶入原版密度、毛線線徑、棒針尺寸與各尺寸成品規格，方便直接推算應該選哪個尺寸編織。</div>
         </div>
 
         <div class="sub-title">1. 原版織圖規格（10 × 10 cm）</div>
@@ -308,7 +341,7 @@
           </div>
         </div>
 
-        <div class="sub-title">2. 你的織片實測規格（10 × 10 cm）</div>
+        <div class="sub-title">2. 你的織片實測 / 替換線材規格</div>
         <div class="form-row">
           <div>
             <label for="mySts">我的織片：針數（針/10cm）</label>
@@ -322,23 +355,26 @@
         <div class="form-row">
           <div>
             <label for="myYarnDia">我的毛線線徑（mm）</label>
-            <input type="number" id="myYarnDia" step="0.5" placeholder="例如 3.5" oninput="calcGauge()">
+            <input type="number" id="myYarnDia" step="0.5" placeholder="例如 3" oninput="calcGauge()">
           </div>
           <div>
             <label for="myNeedle">我的棒針尺寸（mm）</label>
-            <input type="number" id="myNeedle" step="0.25" placeholder="例如 5.5" oninput="calcGauge()">
+            <input type="number" id="myNeedle" step="0.25" placeholder="例如 6" oninput="calcGauge()">
           </div>
         </div>
 
-        <div class="sub-title">3. 換算目標</div>
+        <div class="sub-title">3. 選擇換算／推算模式</div>
         <div class="mode-switch">
-          <button type="button" class="mode-btn active" id="modeBySts" onclick="setGaugeMode('sts')">依原版起針／段數換算</button>
-          <button type="button" class="mode-btn" id="modeByCm" onclick="setGaugeMode('cm')">依目標寬度／長度(cm)</button>
+          <button type="button" class="mode-btn active" id="modeBySts" onclick="setGaugeMode('sts')">① 依原版起針／段數<br>換算新針段數</button>
+          <button type="button" class="mode-btn" id="modeByCm" onclick="setGaugeMode('cm')">② 依目標寬長 (cm)<br>換算應起針段數</button>
+          <button type="button" class="mode-btn" id="modeBySwatchSize" onclick="setGaugeMode('swatchSize')">③ 依實際織片密度<br>推算製作尺寸</button>
+          <button type="button" class="mode-btn" id="modeByYarnSize" onclick="setGaugeMode('yarnSize')">④ 依線徑及棒針尺寸<br>推算製作尺寸</button>
         </div>
 
+        <!-- 模式 1：依原版針數/段數換算 -->
         <div id="inputBySts" class="form-row">
           <div>
-            <label for="targetOrigSts">原版織圖起針數（針）</label>
+            <label for="targetOrigSts">原版織圖針數（針）</label>
             <input type="number" id="targetOrigSts" step="1" placeholder="例如 62" oninput="calcGauge()">
           </div>
           <div>
@@ -347,6 +383,7 @@
           </div>
         </div>
 
+        <!-- 模式 2：依目標寬度/長度(cm)換算 -->
         <div id="inputByCm" class="form-row" style="display:none;">
           <div>
             <label for="targetWidthCm">目標成品寬度（cm）</label>
@@ -358,20 +395,39 @@
           </div>
         </div>
 
+        <!-- 模式 3 & 4 共用：輸入想穿的目標成品胸圍/寬度與長度，推算照原版哪個尺寸織 -->
+        <div id="inputForSizeMatch" style="display:none;">
+          <div class="form-row">
+            <div>
+              <label for="desiredBustCm">我想要的成品胸圍／寬度（cm）</label>
+              <input type="number" id="desiredBustCm" step="1" placeholder="例如 115" oninput="calcGauge()">
+            </div>
+            <div>
+              <label for="desiredLenCm">我想要的成品衣長／高度（cm）</label>
+              <input type="number" id="desiredLenCm" step="1" placeholder="例如 60" oninput="calcGauge()">
+            </div>
+          </div>
+          <div class="form-group" id="manualBaseSizeWrap">
+            <label for="manualOrigBustCm">（若未選作品）原版預設尺寸胸圍／寬度（cm）</label>
+            <input type="number" id="manualOrigBustCm" step="1" placeholder="選作品後會自動比對全尺寸表" oninput="calcGauge()">
+          </div>
+        </div>
+
         <div class="result-box">
           <div class="result-grid">
             <div class="result-item">
-              <div class="result-label">調整後建議起針</div>
-              <div class="result-num" id="resSts">-- 針</div>
-              <div class="result-sub" id="resStsEven">偶數參考：--</div>
+              <div class="result-label" id="resLabel1">調整後建議起針</div>
+              <div class="result-num" id="resVal1">--</div>
+              <div class="result-sub" id="resSub1">--</div>
             </div>
             <div class="result-item">
-              <div class="result-label">調整後建議段數</div>
-              <div class="result-num" id="resRows">-- 段</div>
-              <div class="result-sub" id="resRowsDiff">比例：--</div>
+              <div class="result-label" id="resLabel2">調整後建議段數</div>
+              <div class="result-num" id="resVal2">--</div>
+              <div class="result-sub" id="resSub2">--</div>
             </div>
           </div>
-          <div class="advice-note" id="gaugeAdvice">請輸入「原版密度」、「我的實測密度」與「換算目標」，系統會自動計算調整後的針數與段數。</div>
+          <div id="sizeTableContainer"></div>
+          <div class="advice-note" id="gaugeAdvice">請輸入相關數據，系統會立即為你換算針段或推算最適合照原版編織的尺寸。</div>
         </div>
       </div>
     </div>
@@ -400,7 +456,7 @@
           </div>
           <div>
             <label for="origBallMeters">單球米數 (m)</label>
-            <input type="number" id="origBallMeters" step="1" placeholder="110" oninput="syncOrigTotalMeters()">
+            <input type="number" id="origBallMeters" step="1" placeholder="100" oninput="syncOrigTotalMeters()">
           </div>
           <div>
             <label for="origBallCount">原版球數 (顆)</label>
@@ -474,7 +530,7 @@
   </div>
 
 <script>
-  // 全部 5 款作品真實織圖預設資料庫
+  // 全部 5 款作品真實織圖預設資料庫（含全尺寸成品胸圍/寬度與衣長/高度）
   const PROJECT_PRESETS = {
     cardigan: {
       name: '柔暖落肩開襟衫',
@@ -487,9 +543,18 @@
       sampleWidthCm: 55,
       sampleHeightCm: 55,
       ballGrams: 100,
-      ballMeters: '',
+      ballMeters: 100,
       ballCount: 8,
-      totalMeters: '',
+      totalMeters: 800,
+      sizes: [
+        { label: 'XS', bust: 100, len: 54 },
+        { label: 'S',  bust: 105, len: 55 },
+        { label: 'M',  bust: 110, len: 55 },
+        { label: 'L',  bust: 116, len: 57 },
+        { label: 'XL', bust: 123, len: 57 },
+        { label: '2XL', bust: 129, len: 59 },
+        { label: '3XL', bust: 135, len: 59 }
+      ],
       note: '原版密度 12.5 針 × 19 段（6mm 棒針），線材 TEDDY WOOL 30 / 4mm（100g/顆，M 號用 8 顆、XL 號用 9 顆）。'
     },
     pullover: {
@@ -503,9 +568,18 @@
       sampleWidthCm: 54,
       sampleHeightCm: 58,
       ballGrams: 100,
-      ballMeters: '',
+      ballMeters: 100,
       ballCount: 8,
-      totalMeters: '',
+      totalMeters: 800,
+      sizes: [
+        { label: 'XS', bust: 99, len: 58 },
+        { label: 'S',  bust: 104, len: 58 },
+        { label: 'M',  bust: 108, len: 58 },
+        { label: 'L',  bust: 115, len: 60 },
+        { label: 'XL', bust: 122, len: 60 },
+        { label: '2XL', bust: 128, len: 62 },
+        { label: '3XL', bust: 134, len: 62 }
+      ],
       note: '原版密度 12.5 針 × 19 段（6mm 棒針），線材 TEDDY WOOL 30 / 4mm（100g/顆，M 號用 8 顆）。'
     },
     vest: {
@@ -522,6 +596,15 @@
       ballMeters: 396,
       ballCount: 1,
       totalMeters: 396,
+      sizes: [
+        { label: 'XS', bust: 88, len: 48 },
+        { label: 'S',  bust: 95, len: 48 },
+        { label: 'M',  bust: 99, len: 48 },
+        { label: 'L',  bust: 102, len: 48 },
+        { label: 'XL', bust: 108, len: 50 },
+        { label: '2XL', bust: 116, len: 52 },
+        { label: '3XL', bust: 126, len: 54 }
+      ],
       note: '原版密度 11.5 針 × 17 段（7mm 棒針），線材 WOOL-AL-CO / 5mm 粗馬海毛（360g/396m/筒，M 號約需 300g / 1 筒）。'
     },
     balaclava: {
@@ -538,6 +621,9 @@
       ballMeters: '',
       ballCount: 2,
       totalMeters: '',
+      sizes: [
+        { label: 'F（單面寬×高）', bust: 27, len: 49 }
+      ],
       note: '原版密度 17 針 × 26 段（5mm 棒針），線材 Regal Wool / 2mm 羊毛尼龍混紡線（100g/顆，需 2 顆）。'
     },
     hood_scarf: {
@@ -554,11 +640,14 @@
       ballMeters: '',
       ballCount: 6,
       totalMeters: '',
+      sizes: [
+        { label: '短版（單側長）', bust: 27, len: 60 },
+        { label: '長版（單側長）', bust: 27, len: 75 }
+      ],
       note: '原版密度 17 針 × 26 段（5.0mm 棒針，日規 9～10 號），線材 DARUMA MERINO 極太（長版約 220～250g / 約 6 球；短版約 160～180g / 約 4～5 球）。'
     }
   };
 
-  // 日規、歐規(mm)、美規(US) 棒針尺寸對照表
   const NEEDLE_DATA = [
     { mm: '2.0 mm', jp: '0 號', us: 'US 0' },
     { mm: '2.25 mm', jp: '─', us: 'US 1' },
@@ -601,8 +690,12 @@
 
   function applyProjectPreset() {
     const key = document.getElementById('projectSelect').value;
-    if (key === 'custom') {
+    const isCustom = (key === 'custom');
+    document.getElementById('manualBaseSizeWrap').style.display = isCustom ? 'block' : 'none';
+
+    if (isCustom) {
       document.getElementById('presetInfo').textContent = '請手動輸入原版織圖與實測織片的 10cm 針數、段數與針號。';
+      calcGauge();
       return;
     }
     const p = PROJECT_PRESETS[key];
@@ -639,75 +732,218 @@
     gaugeMode = mode;
     document.getElementById('modeBySts').classList.toggle('active', mode === 'sts');
     document.getElementById('modeByCm').classList.toggle('active', mode === 'cm');
+    document.getElementById('modeBySwatchSize').classList.toggle('active', mode === 'swatchSize');
+    document.getElementById('modeByYarnSize').classList.toggle('active', mode === 'yarnSize');
+
     document.getElementById('inputBySts').style.display = mode === 'sts' ? 'grid' : 'none';
     document.getElementById('inputByCm').style.display = mode === 'cm' ? 'grid' : 'none';
+    document.getElementById('inputForSizeMatch').style.display = (mode === 'swatchSize' || mode === 'yarnSize') ? 'block' : 'none';
+
+    const key = document.getElementById('projectSelect').value;
+    document.getElementById('manualBaseSizeWrap').style.display = (key === 'custom') ? 'block' : 'none';
+
     calcGauge();
   }
 
   function calcGauge() {
+    const key = document.getElementById('projectSelect').value;
+    const preset = (key !== 'custom') ? PROJECT_PRESETS[key] : null;
+
     const oSts = parseFloat(document.getElementById('origSts').value);
     const oRows = parseFloat(document.getElementById('origRows').value);
     const mSts = parseFloat(document.getElementById('mySts').value);
     const mRows = parseFloat(document.getElementById('myRows').value);
+
+    const oYarn = parseFloat(document.getElementById('origYarnDia').value);
     const oNeedle = parseFloat(document.getElementById('origNeedle').value);
+    const mYarn = parseFloat(document.getElementById('myYarnDia').value);
     const mNeedle = parseFloat(document.getElementById('myNeedle').value);
 
-    let newSts = null;
-    let newRows = null;
+    const tableContainer = document.getElementById('sizeTableContainer');
+    tableContainer.innerHTML = '';
 
-    if (gaugeMode === 'sts') {
-      const tSts = parseFloat(document.getElementById('targetOrigSts').value);
-      const tRows = parseFloat(document.getElementById('targetOrigRows').value);
-      if (oSts > 0 && mSts > 0 && tSts > 0) {
-        newSts = Math.round(tSts * (mSts / oSts));
-      }
-      if (oRows > 0 && mRows > 0 && tRows > 0) {
-        newRows = Math.round(tRows * (mRows / oRows));
-      }
-    } else {
-      const wCm = parseFloat(document.getElementById('targetWidthCm').value);
-      const hCm = parseFloat(document.getElementById('targetHeightCm').value);
-      if (mSts > 0 && wCm > 0) {
-        newSts = Math.round((wCm / 10) * mSts);
-      }
-      if (mRows > 0 && hCm > 0) {
-        newRows = Math.round((hCm / 10) * mRows);
-      }
-    }
+    // 模式 1 & 2：換算針數與段數
+    if (gaugeMode === 'sts' || gaugeMode === 'cm') {
+      document.getElementById('resLabel1').textContent = '調整後建議起針';
+      document.getElementById('resLabel2').textContent = '調整後建議段數';
 
-    if (newSts !== null) {
-      const evenSts = (newSts % 2 === 0) ? newSts : newSts + 1;
-      document.getElementById('resSts').textContent = newSts + ' 針';
-      document.getElementById('resStsEven').textContent = '羅紋偶數建議：' + evenSts + ' 針';
-    } else {
-      document.getElementById('resSts').textContent = '-- 針';
-      document.getElementById('resStsEven').textContent = '偶數參考：--';
-    }
+      let newSts = null;
+      let newRows = null;
 
-    if (newRows !== null) {
-      document.getElementById('resRows').textContent = newRows + ' 段';
-      const ratioTxt = (oRows > 0 && mRows > 0) ? ('密度比 ' + (mRows / oRows).toFixed(2) + ' 倍') : '依實測密度換算';
-      document.getElementById('resRowsDiff').textContent = ratioTxt;
-    } else {
-      document.getElementById('resRows').textContent = '-- 段';
-      document.getElementById('resRowsDiff').textContent = '比例：--';
-    }
-
-    let advice = [];
-    if (oSts > 0 && mSts > 0) {
-      if (mSts > oSts) {
-        advice.push('你的 10cm 針數比原版多（手勁較緊或線較細），若想維持原版針數不換算，建議改用比 ' + (oNeedle || '原版') + 'mm 更大的棒針試織。');
-      } else if (mSts < oSts) {
-        advice.push('你的 10cm 針數比原版少（手勁較鬆或線較粗），若想維持原版針數不換算，建議改用比 ' + (oNeedle || '原版') + 'mm 更小的棒針試織。');
+      if (gaugeMode === 'sts') {
+        const tSts = parseFloat(document.getElementById('targetOrigSts').value);
+        const tRows = parseFloat(document.getElementById('targetOrigRows').value);
+        if (oSts > 0 && mSts > 0 && tSts > 0) newSts = Math.round(tSts * (mSts / oSts));
+        if (oRows > 0 && mRows > 0 && tRows > 0) newRows = Math.round(tRows * (mRows / oRows));
       } else {
-        advice.push('太棒了！你的橫向密度與原版完全一致，可直接照原版織圖針數編織。');
+        const wCm = parseFloat(document.getElementById('targetWidthCm').value);
+        const hCm = parseFloat(document.getElementById('targetHeightCm').value);
+        if (mSts > 0 && wCm > 0) newSts = Math.round((wCm / 10) * mSts);
+        if (mRows > 0 && hCm > 0) newRows = Math.round((hCm / 10) * mRows);
+      }
+
+      if (newSts !== null) {
+        const evenSts = (newSts % 2 === 0) ? newSts : newSts + 1;
+        document.getElementById('resVal1').textContent = newSts + ' 針';
+        document.getElementById('resSub1').textContent = '羅紋偶數建議：' + evenSts + ' 針';
+      } else {
+        document.getElementById('resVal1').textContent = '-- 針';
+        document.getElementById('resSub1').textContent = '偶數參考：--';
+      }
+
+      if (newRows !== null) {
+        document.getElementById('resVal2').textContent = newRows + ' 段';
+        const ratioTxt = (oRows > 0 && mRows > 0) ? ('段數比 ' + (mRows / oRows).toFixed(2) + ' 倍') : '依實測密度換算';
+        document.getElementById('resSub2').textContent = ratioTxt;
+      } else {
+        document.getElementById('resVal2').textContent = '-- 段';
+        document.getElementById('resSub2').textContent = '比例：--';
+      }
+
+      let advice = [];
+      if (oSts > 0 && mSts > 0) {
+        if (mSts > oSts) {
+          advice.push('你的 10cm 針數比原版多（手勁較緊或線較細），若不換算針數，建議改用比 ' + (oNeedle || '原版') + 'mm 更大的棒針試織。');
+        } else if (mSts < oSts) {
+          advice.push('你的 10cm 針數比原版少（手勁較鬆或線較粗），若不換算針數，建議改用比 ' + (oNeedle || '原版') + 'mm 更小的棒針試織。');
+        } else {
+          advice.push('你的橫向密度與原版完全一致，可直接照原版織圖針數編織。');
+        }
+      }
+      document.getElementById('gaugeAdvice').textContent = advice.length > 0
+        ? '💡 ' + advice.join(' ')
+        : '請輸入「原版密度」、「我的實測密度」與「換算目標」，系統會自動計算調整後的針數與段數。';
+      return;
+    }
+
+    // 模式 3：依實際編織的織片密度推算製作尺寸
+    // 模式 4：依毛線線徑及棒針尺寸推算製作尺寸
+    let widthRatio = null;
+    let heightRatio = null;
+    let methodDesc = '';
+
+    if (gaugeMode === 'swatchSize') {
+      document.getElementById('resLabel1').textContent = '實際織出成品尺寸';
+      document.getElementById('resLabel2').textContent = '建議挑選織圖尺寸';
+      if (oSts > 0 && mSts > 0) {
+        // 同一份織圖針數不變時：實際寬度 = 原版寬度 × (原版10cm針數 / 我的10cm針數)
+        widthRatio = oSts / mSts;
+        heightRatio = (oRows > 0 && mRows > 0) ? (oRows / mRows) : widthRatio;
+        methodDesc = '依實測織片密度比（橫向 ' + (widthRatio * 100).toFixed(0) + '%）';
+      }
+    } else if (gaugeMode === 'yarnSize') {
+      document.getElementById('resLabel1').textContent = '線徑棒針推算尺寸';
+      document.getElementById('resLabel2').textContent = '建議挑選織圖尺寸';
+      // 綜合線徑與棒針粗細估算織片尺寸縮放係數（線徑權重 45% + 棒針尺寸權重 55%）
+      let ratios = [];
+      if (oYarn > 0 && mYarn > 0) ratios.push({ r: mYarn / oYarn, w: 0.45 });
+      if (oNeedle > 0 && mNeedle > 0) ratios.push({ r: mNeedle / oNeedle, w: 0.55 });
+      if (ratios.length > 0) {
+        const wSum = ratios.reduce((acc, x) => acc + x.w, 0);
+        widthRatio = ratios.reduce((acc, x) => acc + x.r * x.w, 0) / wSum;
+        heightRatio = widthRatio;
+        methodDesc = '依線徑與棒針粗細比（預估縮放 ' + (widthRatio * 100).toFixed(0) + '%）';
       }
     }
-    if (oNeedle > 0 && mNeedle > 0 && oNeedle !== mNeedle) {
-      advice.push('目前使用的棒針（' + mNeedle + 'mm）與原版（' + oNeedle + 'mm）不同，羅紋收邊針號也請同步等比例調整（通常比主體小 0.5～1mm）。');
+
+    const desiredBust = parseFloat(document.getElementById('desiredBustCm').value);
+    const desiredLen = parseFloat(document.getElementById('desiredLenCm').value);
+
+    if (!widthRatio) {
+      document.getElementById('resVal1').textContent = '-- cm';
+      document.getElementById('resSub1').textContent = gaugeMode === 'swatchSize' ? '請輸入原版與實測密度' : '請輸入原版與我的線徑/針號';
+      document.getElementById('resVal2').textContent = '--';
+      document.getElementById('resSub2').textContent = '等待數據推算';
+      document.getElementById('gaugeAdvice').textContent = gaugeMode === 'swatchSize'
+        ? '請在上方填入「原版密度」與「我的織片實測密度」，再輸入你想要的成品胸圍／寬度，系統會自動推算你該照原版哪一個尺寸編織。'
+        : '請在上方填入「原版毛線線徑／棒針尺寸」與「我的毛線線徑／棒針尺寸」，系統會自動推算照原版編織後的成品尺寸變化與建議尺寸。';
+      return;
     }
-    if (advice.length > 0) {
-      document.getElementById('gaugeAdvice').textContent = '💡 ' + advice.join(' ');
+
+    if (preset && preset.sizes && preset.sizes.length > 0) {
+      // 計算每個原版尺寸在套用目前密度/線徑棒針後的實際成品尺寸
+      const projected = preset.sizes.map(s => ({
+        label: s.label,
+        origBust: s.bust,
+        origLen: s.len,
+        actualBust: Math.round(s.bust * widthRatio * 10) / 10,
+        actualLen: Math.round(s.len * heightRatio * 10) / 10
+      }));
+
+      // 找出最接近使用者目標胸圍/寬度的尺寸（若未填目標胸圍，則預設比對中間尺寸 M）
+      const targetB = desiredBust > 0 ? desiredBust : preset.sizes[Math.min(2, preset.sizes.length - 1)].bust;
+      let best = projected[0];
+      let minDiff = Math.abs(projected[0].actualBust - targetB);
+      projected.forEach(item => {
+        const diff = Math.abs(item.actualBust - targetB);
+        if (diff < minDiff) {
+          minDiff = diff;
+          best = item;
+        }
+      });
+
+      document.getElementById('resVal1').textContent = best.actualBust + ' × ' + best.actualLen + ' cm';
+      document.getElementById('resSub1').textContent = '照 ' + best.label + ' 號織圖針數織出';
+      document.getElementById('resVal2').textContent = '建議選 ' + best.label + ' 號';
+      document.getElementById('resSub2').textContent = methodDesc;
+
+      // 產生全尺寸對照表
+      let rowsHtml = projected.map(item => {
+        const isBest = (item.label === best.label);
+        return `<tr class="${isBest ? 'best-match' : ''}">
+          <td>${item.label}${isBest ? ' ★' : ''}</td>
+          <td>${item.origBust} × ${item.origLen} cm</td>
+          <td><strong>${item.actualBust} × ${item.actualLen} cm</strong></td>
+        </tr>`;
+      }).join('');
+
+      tableContainer.innerHTML = `
+        <table class="size-compare-table">
+          <thead>
+            <tr>
+              <th>織圖尺寸</th>
+              <th>原版標示寬×長</th>
+              <th>你織出的預估尺寸</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      let noteMsg = `💡 ${methodDesc}：若照原版【${best.label} 號】的針數編織，實際成品約為寬/胸圍 ${best.actualBust} cm × 長 ${best.actualLen} cm。`;
+      if (gaugeMode === 'yarnSize') {
+        noteMsg += '（提醒：不同毛線蓬鬆度與手勁不同，線徑與針號推算為理論估算值，正式開織前仍建議織 10×10cm 織片確認。）';
+      } else {
+        noteMsg += '（衣長與袖長不受橫向針數限制，編織時可隨時依實際公分數增減段數。）';
+      }
+      document.getElementById('gaugeAdvice').textContent = noteMsg;
+    } else {
+      // 未選擇預設作品時的手動推算
+      const manualOrigB = parseFloat(document.getElementById('manualOrigBustCm').value);
+      if (manualOrigB > 0) {
+        const estActualB = Math.round(manualOrigB * widthRatio * 10) / 10;
+        document.getElementById('resVal1').textContent = estActualB + ' cm';
+        document.getElementById('resSub1').textContent = '原版 ' + manualOrigB + ' cm 照織後寬度';
+      } else if (desiredBust > 0) {
+        const needOrigB = Math.round((desiredBust / widthRatio) * 10) / 10;
+        document.getElementById('resVal1').textContent = '挑原版 ' + needOrigB + ' cm';
+        document.getElementById('resSub1').textContent = '目標實際寬度 ' + desiredBust + ' cm';
+      } else {
+        document.getElementById('resVal1').textContent = (widthRatio * 100).toFixed(0) + '% 尺寸';
+        document.getElementById('resSub1').textContent = '相對原版橫向比例';
+      }
+
+      if (desiredLen > 0) {
+        const needOrigL = Math.round((desiredLen / heightRatio) * 10) / 10;
+        document.getElementById('resVal2').textContent = '挑原版 ' + needOrigL + ' cm';
+        document.getElementById('resSub2').textContent = '目標實際長度 ' + desiredLen + ' cm';
+      } else {
+        document.getElementById('resVal2').textContent = (heightRatio * 100).toFixed(0) + '% 高度';
+        document.getElementById('resSub2').textContent = methodDesc;
+      }
+
+      document.getElementById('gaugeAdvice').textContent =
+        `💡 ${methodDesc}。若上方下拉選單選擇具體作品（如柔暖落肩開襟衫、寬版落肩毛衣等），系統會直接列出該作品 XS～3XL 的完整預估尺寸對照表！`;
     }
   }
 
