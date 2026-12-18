@@ -474,7 +474,7 @@
   </div>
 
 <script>
-  // 各作品真實織圖預設資料庫
+  // 全部 5 款作品真實織圖預設資料庫
   const PROJECT_PRESETS = {
     cardigan: {
       name: '柔暖落肩開襟衫',
@@ -542,19 +542,19 @@
     },
     hood_scarf: {
       name: '三角兜帽圍巾',
-      sts: '',
-      rows: '',
-      yarnDia: '',
-      needle: '',
-      sampleSts: '',
-      sampleRows: '',
-      sampleWidthCm: '',
-      sampleHeightCm: '',
-      ballGrams: '',
+      sts: 17,
+      rows: 26,
+      yarnDia: 3.5,
+      needle: 5,
+      sampleSts: 46,
+      sampleRows: 80,
+      sampleWidthCm: 27,
+      sampleHeightCm: 75,
+      ballGrams: 40,
       ballMeters: '',
-      ballCount: '',
+      ballCount: 6,
       totalMeters: '',
-      note: '三角兜帽圍巾尚未匯入原版織圖規格，請直接於下方欄位手動輸入密度與線材數據。'
+      note: '原版密度 17 針 × 26 段（5.0mm 棒針，日規 9～10 號），線材 DARUMA MERINO 極太（長版約 220～250g / 約 6 球；短版約 160～180g / 約 4～5 球）。'
     }
   };
 
@@ -616,7 +616,6 @@
     document.getElementById('targetHeightCm').value = p.sampleHeightCm;
     document.getElementById('presetInfo').textContent = '已帶入《' + p.name + '》：' + p.note;
 
-    // 同步連動毛線頁籤選單
     document.getElementById('yarnProjectSelect').value = key;
     applyYarnPreset(true);
     calcGauge();
@@ -694,7 +693,6 @@
       document.getElementById('resRowsDiff').textContent = '比例：--';
     }
 
-    // 針號與密度差異提醒
     let advice = [];
     if (oSts > 0 && mSts > 0) {
       if (mSts > oSts) {
